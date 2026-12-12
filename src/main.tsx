@@ -26,6 +26,8 @@ if (CSS.supports('selector(::-webkit-scrollbar)')) {
 document.documentElement.dataset.reducedTransparency = isLinux ? 'true' : 'false'
 
 if (isTauri) {
+  // 客户端统一使用内部滚动容器：窗口本身不滚动，顶栏和标题栏才能盖住滚动条所在的一列
+  document.documentElement.dataset.classicScrollbar = ''
   document.documentElement.classList.add('tauri')
   installTauriLog()
   installExternalLinkHandler()
