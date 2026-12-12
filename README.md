@@ -12,7 +12,7 @@
 
 **支持 GPT Image、Gemini（Nano Banana）、Grok 和 Seedream 的图片生成与编辑工具**
 
-提供 Web UI 和 Windows 客户端，支持 OpenAI 兼容、Google、xAI、字节跳动、New API、sub2api 和 fal.ai 接口，也可通过自定义供应商配置接入非标准 API。<br>
+提供 Web UI 和 Windows / Linux（AppImage）客户端，支持 OpenAI 兼容、Google、xAI、字节跳动、New API、sub2api 和 fal.ai 接口，也可通过自定义供应商配置接入非标准 API。<br>
 支持文本生图、参考图编辑、画板标注、遮罩编辑与 Agent 多轮对话，图片和历史记录保存在本地。
 
 <br>
@@ -24,6 +24,10 @@
 </div>
 
 <br>
+
+> **个人使用分支**：本仓库是 [YazamaAnyu](https://github.com/YazamaAnyu) 的个人使用版本，在 DeepSeek 协助下编译维护，主要面向 Linux 桌面，提供 AppImage 安装包与应用内更新。上游项目为 [CookSleep/gpt_image_playground](https://github.com/CookSleep/gpt_image_playground)，本项目不是官方发布渠道，功能与使用方式基本沿用上游。
+>
+> Linux 安装包见 [Releases](https://github.com/YazamaAnyu/gpt_image_playground/releases/latest)，编译、安装和更新说明见下方 [Linux AppImage](#linux-appimage) 与 [docs/linux-appimage.md](docs/linux-appimage.md)。
 
 > 💡 **提示**：Vercel 体验版使用 `.dev` 域名，受安全策略限制通常只能调用 HTTPS 接口。需要调用内网或本地 HTTP API 时，请使用 GitHub Pages 版本或自行部署。
 
@@ -138,7 +142,7 @@
 
 ## 🚀 部署与使用
 
-Windows 用户可以直接安装桌面客户端；网页版可以部署到 Vercel、GitHub Pages、Cloudflare Workers、Docker 或任意静态文件服务器。Linux 用户可以从源码构建带应用内更新的 AppImage，步骤见 [Linux AppImage](docs/linux-appimage.md)。
+Windows 用户可以直接安装桌面客户端；Linux 用户可以使用本仓库发布的 AppImage（见下方 [Linux AppImage](#linux-appimage)）；网页版可以部署到 Vercel、GitHub Pages、Cloudflare Workers、Docker 或任意静态文件服务器。
 
 部署时可以通过环境变量 `VITE_DEFAULT_API_URL` 提供**预置配置**：部署端预先加入用户配置列表的 API 配置，格式与用户自建的配置相同，用户打开页面通常只需补充 API Key。
 
@@ -148,6 +152,54 @@ Windows 用户可以直接安装桌面客户端；网页版可以部署到 Verce
 
 仓库中的 GitHub Actions 工作流分别负责客户端、Vercel、GitHub Pages 和 Docker 镜像，不需要的可在 **Actions** 中选中对应工作流后停用（**Disable workflow**）。
 
+<a id="linux-appimage"></a>
+<details open>
+<summary><strong>🐧 Linux AppImage（本仓库）</strong></summary>
+
+本仓库的 Linux 版本以 AppImage 形式发布，内置应用内更新。
+
+**安装**
+
+- 在 [Releases](https://github.com/YazamaAnyu/gpt_image_playground/releases/latest) 下载 `GPT.Image.Playground_<版本>_amd64.AppImage`。
+- 建议放在可写目录（更新需要覆盖自身文件），例如 `~/Applications`：
+
+  ```bash
+  mkdir -p ~/Applications
+  mv GPT.Image.Playground_*.AppImage ~/Applications/
+  chmod +x ~/Applications/GPT.Image.Playground_*.AppImage
+  ~/Applications/GPT.Image.Playground_*.AppImage
+  ```
+
+- 运行 AppImage 需要 FUSE：Arch 系安装 `fuse2`，Debian/Ubuntu 安装 `libfuse2`。无法挂载时可临时用 `--appimage-extract-and-run` 启动，但应用内更新应以正常 AppImage 方式运行。
+- 数据默认保存在 `$XDG_DATA_HOME/gpt-image-playground`（通常是 `~/.local/share/gpt-image-playground`），替换 AppImage 不会影响数据。
+
+**应用内更新**
+
+- 在应用内打开「版本更新」检查、下载并安装；安装会原地替换 AppImage 并重启。
+- 更新源为本仓库的 `latest.json`，只有发布高于当前版本的标签才会提示更新。
+- AppImage 必须位于可写目录；放在 `/opt` 等只读位置会安装失败。
+
+**从源码编译**
+
+需要 Node.js、Rust、WebKitGTK 4.1 与 Tauri 的 Linux 构建依赖。完整步骤、签名密钥和发布说明见 [docs/linux-appimage.md](docs/linux-appimage.md)。
+
+```bash
+npm ci
+
+# 首次构建时生成更新签名密钥，并把公钥放进仓库
+npx tauri signer generate -w ~/.tauri/gpt-image-playground.key
+cp ~/.tauri/gpt-image-playground.key.pub src-tauri/updater.pubkey
+
+export GIP_RELEASE_REPO=你的用户名/gpt_image_playground
+export TAURI_SIGNING_PRIVATE_KEY="$HOME/.tauri/gpt-image-playground.key"
+export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="密钥密码"
+npm run tauri:build:linux
+```
+
+产物位于 `src-tauri/target/release/bundle/appimage/`，同时生成 `dist-release/latest.json`。推送 `v*` 标签会触发 `Build Linux AppImage` 工作流，自动构建、签名并发布。
+
+</details>
+
 <a id="desktop-client"></a>
 <details>
 <summary><strong>🖥️ 方式一：Windows 桌面客户端</strong></summary>
@@ -156,7 +208,7 @@ Windows 用户可以直接安装桌面客户端；网页版可以部署到 Verce
 
 **安装**
 
-- 在 [Releases](https://github.com/CookSleep/gpt_image_playground/releases/latest) 中下载以 `_x64-setup.exe` 结尾的安装包。
+- 在上游 [Releases](https://github.com/CookSleep/gpt_image_playground/releases/latest) 中下载以 `_x64-setup.exe` 结尾的安装包。
 - 安装包没有代码签名，遇到 SmartScreen 提示时点击 **「更多信息 → 仍要运行」**。
 - 安装到普通文件夹（如 `D:\Apps\GPT Image Playground`）。装到 `C:\Program Files` 等需要管理员权限写入的位置会导致无法保存数据。
 - 数据默认保存在 `<安装目录>\data` 中，可在 **「设置 → 数据管理」** 中更改。
