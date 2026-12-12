@@ -537,6 +537,22 @@ https://cooksleep.github.io/gpt_image_playground?provider=new-api&apiUrl={addres
 - HarmonyOS Sans SC 为官方未经修改的 TTF 文件（Regular、Medium、Bold）。
 - Maple Mono NF CN 取自官方 v7.9 Release 的 Regular 字重，按 OFL 转换为 woff2 格式，未改动字形和名称。
 
+## 🧪 测试环境
+
+以下为维护者本机验证 Linux AppImage、应用内更新和界面性能的环境，仅供参考：
+
+| 项目 | 配置 |
+|---|---|
+| 系统 | CachyOS Linux（Arch 系） |
+| 桌面 | KDE Plasma 6.8.4，Wayland |
+| 显卡 | NVIDIA GeForce RTX 3060 Laptop GPU，驱动 620.85.02 |
+| 显示 | 2560×1600，缩放 125% |
+| 安装方式 | AppImage，FUSE 2 |
+| 数据目录 | `~/.local/share/gpt-image-playground` |
+| 更新测试 | v0.9.11 → v0.9.12，应用内下载并原地替换 |
+
+> 应用内更新需要 AppImage 位于可写目录，并发布高于当前版本的 `v*` 标签。
+
 ## 📄 许可证 & 致谢
 
 本分支基于上游项目修改，遵循 [MIT License](LICENSE) 开源；原始版权归 [CookSleep](https://github.com/CookSleep) 所有。
