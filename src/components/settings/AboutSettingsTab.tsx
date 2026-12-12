@@ -3,7 +3,7 @@ import { checkForUpdates, setUpdateModalOpen, useReleaseUpdates } from '../../ho
 import { useTooltip } from '../../hooks/useTooltip'
 import { compareVersions, LICENSE_URL, MANUAL_CHECK_MIN_INTERVAL_MS } from '../../lib/releaseUpdates'
 import { useStore } from '../../store'
-import { ChevronRightIcon, ExternalLinkIcon, GithubIcon, HeartIcon, HistoryIcon, RefreshIcon } from '../icons'
+import { ChevronRightIcon, DesktopDownloadIcon, ExternalLinkIcon, GithubIcon, HeartIcon, HistoryIcon, InfoCircleIcon, RefreshIcon } from '../icons'
 import ViewportTooltip from '../ViewportTooltip'
 
 interface AboutRowProps {
@@ -61,6 +61,11 @@ function AboutCard({ icon, title, children }: { icon: ReactNode; title: string; 
 
 const CHEVRON = <ChevronRightIcon className="h-4 w-4 shrink-0 text-fg-faint" />
 const EXTERNAL = <ExternalLinkIcon className="h-4 w-4 shrink-0 text-fg-faint" />
+const FEEDBACK_ICON = (
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+  </svg>
+)
 
 export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLicenses: () => void }) {
   const showToast = useStore((s) => s.showToast)
@@ -134,7 +139,8 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
               GPT Image Playground
             </a>
           </h4>
-          <p className="mt-0.5 text-sm text-fg-muted">
+          <p className="mt-1 text-sm text-fg-muted">
+            上游作者：
             <a
               href="https://github.com/CookSleep"
               target="_blank"
@@ -144,8 +150,19 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
               @CookSleep
             </a>
           </p>
+          <p className="mt-0.5 text-sm text-fg-muted">
+            AppImage 编译者：
+            <a
+              href="https://github.com/YazamaAnyu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded outline-none underline-offset-2 transition-colors hover:text-fg-body hover:underline focus-visible:text-fg-body focus-visible:underline focus-visible:ring-2 focus-visible:ring-blue-500/40"
+            >
+              @YazamaAnyu
+            </a>
+          </p>
           <p data-selectable-text className="mt-3 text-xs leading-relaxed text-fg-muted">
-            本项目的成长离不开每一位用户的使用、反馈、贡献与支持，感谢一路有你。
+            本仓库是面向 Linux 的个人使用分支，由 @YazamaAnyu 在 DeepSeek 协助下编译维护；原始项目由 @CookSleep 开发。
           </p>
         </div>
         <span className="relative inline-flex shrink-0" {...githubTooltip.handlers}>
@@ -153,17 +170,48 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
             href="https://github.com/CookSleep/gpt_image_playground"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GitHub 仓库"
+            aria-label="上游 GitHub 仓库"
             onClick={() => githubTooltip.dismiss()}
             className="rounded-lg p-1 text-fg-faint outline-none transition-colors hover:text-fg-body focus-visible:text-fg-body focus-visible:ring-2 focus-visible:ring-blue-500/40"
           >
             <GithubIcon className="h-6 w-6" />
           </a>
           <ViewportTooltip visible={githubTooltip.visible} className="whitespace-nowrap">
-            GitHub 仓库
+            上游 GitHub 仓库
           </ViewportTooltip>
         </span>
       </div>
+
+      <AboutCard icon={<InfoCircleIcon className="h-4 w-4" />} title="关于本分支">
+        <AboutRow
+          icon={<GithubIcon className="h-4 w-4" />}
+          title="本分支仓库"
+          subtitle="YazamaAnyu/gpt_image_playground"
+          href="https://github.com/YazamaAnyu/gpt_image_playground"
+          right={EXTERNAL}
+        />
+        <AboutRow
+          icon={<GithubIcon className="h-4 w-4" />}
+          title="上游项目"
+          subtitle="CookSleep/gpt_image_playground"
+          href="https://github.com/CookSleep/gpt_image_playground"
+          right={EXTERNAL}
+        />
+        <AboutRow
+          icon={<DesktopDownloadIcon className="h-4 w-4" />}
+          title="AppImage 编译者"
+          subtitle="@YazamaAnyu · 在 DeepSeek 协助下编译"
+          href="https://github.com/YazamaAnyu"
+          right={EXTERNAL}
+        />
+        <AboutRow
+          icon={<InfoCircleIcon className="h-4 w-4" />}
+          title="上游作者"
+          subtitle="@CookSleep · 原始项目作者"
+          href="https://github.com/CookSleep"
+          right={EXTERNAL}
+        />
+      </AboutCard>
 
       <AboutCard icon={<RefreshIcon className="h-4 w-4" />} title="版本与更新">
         {hasUpdate && !checking ? (
@@ -200,18 +248,20 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
 
       <AboutCard icon={<HeartIcon className="h-4 w-4" />} title="支持与反馈">
         <AboutRow
-          icon={(
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-            </svg>
-          )}
-          title="反馈问题"
+          icon={FEEDBACK_ICON}
+          title="反馈本分支问题"
+          href="https://github.com/YazamaAnyu/gpt_image_playground/issues"
+          right={EXTERNAL}
+        />
+        <AboutRow
+          icon={FEEDBACK_ICON}
+          title="反馈上游问题"
           href="https://github.com/CookSleep/gpt_image_playground/issues"
           right={EXTERNAL}
         />
         <AboutRow
           icon={<HeartIcon className="h-4 w-4" />}
-          title="赞助作者"
+          title="赞助上游作者"
           href="https://www.ifdian.net/a/cooksleep"
           right={EXTERNAL}
         />
@@ -225,7 +275,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
             </svg>
           )}
           title="开源协议"
-          subtitle="本软件以 MIT 协议开源"
+          subtitle="本分支与上游项目均以 MIT 协议开源"
           href={LICENSE_URL}
           right={EXTERNAL}
         />
