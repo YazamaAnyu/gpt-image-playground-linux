@@ -55,6 +55,8 @@ dist-release/latest.json
 
 新版 Tauri 直接对 AppImage 签名；旧版会输出 `.AppImage.tar.gz` 与对应 `.sig`，脚本两种都支持。
 
+GitHub 会把资产名中的空格替换为点，`latest.json` 中的更新地址按替换后的名字生成。
+
 `latest.json` 已经包含 `linux-x86_64` 条目，更新地址按 `GIP_RELEASE_REPO` 生成。仓库名也可以从 `origin` 推导；如果 `origin` 仍指向原作者仓库，脚本会拒绝构建，避免产出一个无法更新的包。
 
 可用环境变量：

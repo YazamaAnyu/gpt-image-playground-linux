@@ -108,7 +108,9 @@ function packageLatest() {
   const version = readJson(join(root, 'package.json')).version
   const { dir, appimage, artifact, sig } = findArtifacts()
   const signature = readFileSync(join(dir, sig), 'utf8').trim()
-  const url = `https://github.com/${repo}/releases/download/v${version}/${encodeURIComponent(artifact)}`
+  // GitHub 会把上传文件名中的空格替换为点，更新地址必须使用替换后的名字
+  const assetName = artifact.replace(/\s+/g, '.')
+  const url = `https://github.com/${repo}/releases/download/v${version}/${encodeURIComponent(assetName)}`
 
   let platforms = {
     'linux-x86_64': { signature, url },
