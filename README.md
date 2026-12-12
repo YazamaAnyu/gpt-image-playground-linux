@@ -28,7 +28,9 @@
 
 <br>
 
-> **个人使用分支**：本仓库是 [YazamaAnyu](https://github.com/YazamaAnyu) 的个人使用版本，在 DeepSeek 协助下编译维护，主要面向 Linux 桌面，提供 AppImage 安装包与应用内更新。上游项目为 [CookSleep/gpt_image_playground](https://github.com/CookSleep/gpt_image_playground)，本项目不是官方发布渠道，功能与使用方式基本沿用上游。
+> **个人使用分支**：本仓库是 [YazamaAnyu](https://github.com/YazamaAnyu) 的个人使用版本，在 DeepSeek 协助下编译维护，主要面向 Linux 桌面，提供 AppImage 安装包与应用内更新。
+>
+> **关于上游**：本分支基于 [CookSleep/gpt_image_playground](https://github.com/CookSleep/gpt_image_playground)（MIT License）修改，原始版权归 CookSleep 所有，不是官方发布渠道。功能说明、接口文档、Windows 客户端和其他部署方式以上游仓库为准；如果这个项目对你有帮助，欢迎给上游仓库点 Star。
 >
 > Linux 安装包见 [Releases](https://github.com/YazamaAnyu/gpt_image_playground/releases/latest)，编译、安装和更新说明见下方 [Linux AppImage](#linux-appimage) 与 [docs/linux-appimage.md](docs/linux-appimage.md)。
 
@@ -96,21 +98,13 @@
 - **参数与结果清晰可见**：灵活选择比例、分辨率档位或自定义宽高，查看真实图片尺寸、耗时和改写后的提示词，高亮对比请求与结果的差异。
 - **本地画廊与收藏**：记录和图片保存在本地，支持搜索筛选、多收藏夹、批量下载与备份，也可单独删除任务中的图片或失败记录。
 - **多设备增量云同步**：通过[云同步](#cloud-sync)接入 S3 兼容存储或 WebDAV，按内容去重增量同步历史图片、任务、收藏夹、Agent 对话及可选配置。
-- **桌面与移动端都顺手**：支持粘贴、拖拽、框选和移动端侧滑多选，提供主题、字体与操作习惯设置；Windows 客户端还支持应用内更新和本机 AI 工具调用。
+- **桌面与移动端都顺手**：支持粘贴、拖拽、框选和移动端侧滑多选，提供主题、字体与操作习惯设置；Linux AppImage 还支持应用内更新。
 
 ---
 
 ## 🚀 部署与使用
 
-Windows 用户可以直接安装桌面客户端；Linux 用户可以使用本仓库发布的 AppImage（见下方 [Linux AppImage](#linux-appimage)）；网页版可以部署到 Vercel、GitHub Pages、Cloudflare Workers、Docker 或任意静态文件服务器。
-
-部署时可以通过环境变量 `VITE_DEFAULT_API_URL` 提供**预置配置**：部署端预先加入用户配置列表的 API 配置，格式与用户自建的配置相同，用户打开页面通常只需补充 API Key。
-
-预置配置也可包含自定义供应商，让用户直接使用部署者配置好的非标准 API。
-
-完整写法见 [预置配置](#preset-config)，其余变量见 [环境变量](#env-vars)。
-
-仓库中的 GitHub Actions 工作流分别负责客户端、Vercel、GitHub Pages 和 Docker 镜像，不需要的可在 **Actions** 中选中对应工作流后停用（**Disable workflow**）。
+本仓库主要发布 **Linux AppImage**，安装、更新和从源码编译的说明见下方。Windows 客户端、网页版（Vercel / GitHub Pages / Cloudflare Workers）、Docker 以及本地开发等其它方式，请直接参考上游项目。
 
 <a id="linux-appimage"></a>
 <details open>
@@ -160,248 +154,16 @@ npm run tauri:build:linux
 
 </details>
 
-<a id="desktop-client"></a>
-<details>
-<summary><strong>🖥️ 方式一：Windows 桌面客户端</strong></summary>
-
-客户端的数据保存在本机，不受浏览器存储配额限制。桌面端和 CLI 由客户端向配置的 API 地址发送请求，不受浏览器跨域限制。
-
-**安装**
-
-- 在上游 [Releases](https://github.com/CookSleep/gpt_image_playground/releases/latest) 中下载以 `_x64-setup.exe` 结尾的安装包。
-- 安装包没有代码签名，遇到 SmartScreen 提示时点击 **「更多信息 → 仍要运行」**。
-- 安装到普通文件夹（如 `D:\Apps\GPT Image Playground`）。装到 `C:\Program Files` 等需要管理员权限写入的位置会导致无法保存数据。
-- 数据默认保存在 `<安装目录>\data` 中，可在 **「设置 → 数据管理」** 中更改。
-
-**接入 AI 工具**
-
-Claude Code、Codex 等本机 AI 工具可通过客户端生成和编辑图片、读取历史记录及管理配置。
-
-安装时勾选“添加到 PATH”，再到 **「设置 → Skill」** 安装随附 Skill，AI 工具即可了解调用方式。使用时保持客户端打开，已安装的 Skill 会随客户端自动更新。调用细节见 [CLI 参考](skills/gpt-image-playground/references/cli.md)。
-
-**自行构建**
-
-需要 Rust 和 Tauri 的 Windows 构建环境，见 [Tauri 前置条件](https://v2.tauri.app/start/prerequisites/)。
-
-```bash
-npm install
-npm run tauri:dev
-npm run tauri:build
-```
-
-- 客户端构建读取 [`src-tauri/.env`](src-tauri/.env)，不读取根目录的 `.env`；可在 `src-tauri/.env.local` 中覆盖。
-- 客户端专用变量 `VITE_WEB_APP_URL`：复制导入链接时使用的网页版地址，未设置时改用 `gpt-image-playground://` 链接。
-- `tauri:build` 需设置 `TAURI_SIGNING_PRIVATE_KEY`（私钥内容或路径）和 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`，用于给更新包签名。
-- 自行分发时，用 `npx tauri signer generate` 生成自己的密钥，并替换 `src-tauri/tauri.conf.json` 中的 `plugins.updater.pubkey` 和更新地址。
-- 推送 `v*` tag 时，若仓库 Secrets 配置了 `TAURI_SIGNING_PRIVATE_KEY`（及其密码），会先构建客户端并上传到 Release，成功后再部署网页版和 Docker 镜像；未配置则跳过客户端，直接部署。
-
-</details>
-
-<details>
-<summary><strong>▲ 方式二：Vercel 一键部署（网页版推荐）</strong></summary>
-
-**初始部署**
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FCookSleep%2Fgpt_image_playground&project-name=gpt-image-playground&repository-name=gpt-image-playground)
-
-点击按钮导入仓库，Vercel 会自动构建并部署。
-
-**环境变量（可选）**
-
-在 Vercel 项目的 **「Settings → Environment Variables」** 中添加（变量见 [环境变量](#env-vars)），添加或修改后需要重新部署。
-
-**绑定自定义域名（国内直连）**
-
-Vercel 分配的 `.vercel.app` 域名在国内通常无法直接访问，可在 **「Settings → Domains」** 中绑定自己的域名。
-
-**更新方式**
-
-`vercel.json` 关闭了默认的自动部署。Fork 本仓库后，建议配置 Deploy Hook：
-
-1. 在 Vercel 项目的 **「Settings → Git → Deploy Hooks」** 中创建名为 `Release` 的 Hook（Branch 填 `main`），复制生成的 URL。
-2. 在 Fork 仓库的 **「Settings → Secrets and variables → Actions」** 中新建 Secret `VERCEL_DEPLOY_HOOK`，填入该 URL。
-
-配置完成后：
-
-- **自动更新**：本仓库发布正式版本（版本号变动）后，在 Fork 页面点击 **Sync fork** 会触发 Vercel 部署；普通提交不会触发。
-- **手动触发**：在 **Actions** 中选择 **Deploy to Vercel**，对 `main` 分支执行 **Run workflow**，可立即部署最新代码（包括未发布的提交）。
-
-</details>
-
-<details>
-<summary><strong>🌐 方式三：GitHub Pages 部署</strong></summary>
-
-通过 GitHub Actions 工作流构建并发布到 GitHub Pages。
-
-**环境变量（可选）**
-
-在仓库 **「Settings → Secrets and variables → Actions」** 中添加：`VITE_DEFAULT_API_URL` 放进 **Secrets**，其他变量放进 **Variables**，变量名与 [环境变量](#env-vars) 表一致。
-
-**初始部署**
-
-1. 在仓库 **「Settings → Pages」** 中，将 **「Build and deployment → Source」** 设为 **GitHub Actions**。
-2. 在 **Actions** 中选择 **Deploy to GitHub Pages**，对 `main` 分支执行 **Run workflow**，完成首次部署。
-
-**更新方式**
-
-- **自动更新**：本仓库发布正式版本（版本号变动）后，在 Fork 页面点击 **Sync fork** 会自动构建并部署；普通提交不会触发。
-- **手动触发**：同样执行 **Deploy to GitHub Pages** 工作流，可立即部署最新代码（包括未发布的提交）。
-
-</details>
-
-<details>
-<summary><strong>☁️ 方式四：Cloudflare Workers 部署</strong></summary>
-
-通过内置的 Wrangler 配置，将构建产物作为静态资源部署到 Cloudflare Workers。
-
-**环境变量（可选）**
-
-Cloudflare Workers 不会在部署后改写静态文件，变量必须在构建前设置，例如写入项目根目录的 `.env.local`，变量见 [环境变量](#env-vars)。
-
-**部署**
-
-```bash
-npx wrangler login
-npm run deploy:cf
-```
-
-`deploy:cf` 会先执行 `npm run build`，再通过 `wrangler deploy` 上传 `dist/` 目录。
-
-</details>
-
-<a id="docker-deployment"></a>
-<details>
-<summary><strong>🐳 方式五：Docker 部署</strong></summary>
-
-使用官方镜像在服务器或本地容器环境中运行。
-
-**Docker CLI**
-
-```bash
-docker run -d -p 8080:80 \
-  -e DEFAULT_API_URL=https://api.openai.com/v1 \
-  ghcr.io/cooksleep/gpt_image_playground:latest
-```
-
-使用 host 网络时加 `--network host`，修改监听端口用 `-e PORT=28080`。
-
-**Docker Compose**
-
-```yaml
-services:
-  gpt-image-playground:
-    image: ghcr.io/cooksleep/gpt_image_playground:latest
-    environment:
-      - DEFAULT_API_URL=https://api.openai.com/v1
-    ports:
-      - "8080:80"
-    restart: unless-stopped
-```
-
-**挂载配置文件**
-
-`DEFAULT_API_URL` 指向容器内路径时，宿主机上的 JSON 配置文件需通过 volume 挂载：
-
-```bash
-docker run -d -p 8080:80 \
-  -v ./gpt-image-config.json:/config/gpt-image-config.json:ro \
-  -e DEFAULT_API_URL=/config/gpt-image-config.json \
-  ghcr.io/cooksleep/gpt_image_playground:latest
-```
-
-**Docker 专属变量**
-
-| 变量 | 说明 |
-|------|------|
-| `ENABLE_API_PROXY=true` | 开启 Nginx 同源代理，请求发往 `/api-proxy/{路径}` 再转发到 `API_PROXY_URL` |
-| `API_PROXY_URL` | 代理转发的完整 API 基础地址（不自动补 `/v1`） |
-| `LOCK_API_PROXY=true` | 强制开启代理，用户无法关闭；需同时设置 `ENABLE_API_PROXY=true` |
-| `HOST` / `PORT` | Nginx 监听地址和端口，默认 `0.0.0.0:80` |
-
-> 旧版 `API_URL` 已拆分为 `DEFAULT_API_URL` 和 `API_PROXY_URL`，容器启动时自动兼容，无需立即修改。
-
-**Docker 部署跨域代理（可选）**
-
-Docker 部署的网页版遇到浏览器 CORS 限制时，可开启 Nginx 代理。
-
-- 设置 `ENABLE_API_PROXY=true`，将 `API_PROXY_URL` 设为完整的 API 基础地址。OpenAI 兼容接口通常要写到版本前缀，如 `https://api.example.com/v1`；New API 填站点地址即可。
-- 使用新配置重建容器，在 **「设置 → API 配置」** 中开启“API 代理”，请求会按 `http://localhost:8080/api-proxy/... -> API_PROXY_URL/...` 转发。
-
-同步自定义服务商的 GET 和 POST 请求按映射路径转发，包括自定义模型列表路径。异步自定义服务商仍需直连上游。
-
-> 开启 API 代理后，任何人都能将你的服务器作为代理来请求目标 API。建议仅在有访问控制（如 IP 白名单）或本地网络中开启。
-
-**隐藏上游 API 地址（可选）**
-
-同时开启 `ENABLE_API_PROXY` 和 `LOCK_API_PROXY`，真实地址只写在 `API_PROXY_URL` 中：
-
-- OpenAI 兼容接口：`DEFAULT_API_URL` 留空或填占位地址（如 `https://proxy`）。
-- 自定义供应商：预置 JSON 中的 `baseUrl` 留空并设置 `apiProxy: true`（仅支持同步配置）。
-
-```bash
-docker run -d -p 8080:80 \
-  -e DEFAULT_API_URL= \
-  -e API_PROXY_URL=https://real-api.example.com/v1 \
-  -e ENABLE_API_PROXY=true \
-  -e LOCK_API_PROXY=true \
-  ghcr.io/cooksleep/gpt_image_playground:latest
-```
-
-**更新方式**
-
-使用 `latest` 标签时，重新拉取镜像并重启即可（如 `docker compose pull && docker compose up -d`）。需要固定版本时使用版本号标签（如 `0.2.x`）。
-
-</details>
-
-<details>
-<summary><strong>💻 方式六：本地开发与静态构建</strong></summary>
-
-**1. 环境变量（可选）**
-
-在项目根目录新建 `.env.local`：
-
-```dotenv
-VITE_DEFAULT_API_URL=https://api.openai.com/v1
-```
-
-**2. 安装依赖并启动**
-
-```bash
-npm install
-npm run dev
-```
-
-**3. 本地开发跨域代理（可选）**
-
-本地开发遇到浏览器 CORS 限制时，可开启开发服务器代理：
-
-```bash
-cp dev-proxy.config.example.json dev-proxy.config.json
-```
-
-- 将 `dev-proxy.config.json` 中的 `target` 设为完整的 API 基础地址。代理不会自动补 `/v1`，OpenAI 兼容接口通常要写到版本前缀，如 `https://api.example.com/v1`；New API 填站点地址即可。
-- 重启开发服务器，在 **「设置 → API 配置」** 中开启“API 代理”，请求会按 `http://localhost:5173/api-proxy/... -> target/...` 转发。
-- 仅在 `npm run dev` 时生效，不影响构建产物。
-
-**4. 本地故障模拟 API（可选）**
-
-复现图片 URL 跨域、接口返回结构异常、原始响应查看等问题时，可启动内置模拟服务：
-
-```powershell
-npm run mock:api
-```
-
-用法见 [本地故障模拟 API](docs/mock-image-api.md)。
-
-**5. 构建静态产物**
-
-```bash
-npm run build
-```
-
-产物位于 `dist/`，可部署到任意静态文件服务器（如 Nginx、Netlify）。
-
-</details>
+### 其他平台与部署方式
+
+| 需求 | 参考 |
+|---|---|
+| Windows 桌面客户端 | 上游 [Releases](https://github.com/CookSleep/gpt_image_playground/releases/latest) 与 [客户端说明](https://github.com/CookSleep/gpt_image_playground#desktop-client) |
+| 网页版部署（Vercel / GitHub Pages / Cloudflare Workers） | 上游 [README 部署章节](https://github.com/CookSleep/gpt_image_playground#-部署与使用) |
+| Docker 部署 | 上游 [Docker 部署](https://github.com/CookSleep/gpt_image_playground#docker-deployment) |
+| 本地开发与静态构建 | 上游 [README 部署章节](https://github.com/CookSleep/gpt_image_playground#-部署与使用) |
+
+> 下文的环境变量、预置配置、自定义供应商、云同步等配置说明来自上游 README；如果与上游不一致，以上游为准。
 
 ---
 
@@ -780,6 +542,3 @@ https://cooksleep.github.io/gpt_image_playground?provider=new-api&apiUrl={addres
 
 特别致谢：[LINUX DO](https://linux.do)
 
-## ⭐ 关于上游
-
-本分支基于 [CookSleep/gpt_image_playground](https://github.com/CookSleep/gpt_image_playground) 修改，遵循 MIT License。功能说明、接口文档与 Windows 客户端以上游仓库为准；如果这个项目对你有帮助，欢迎给上游仓库点 Star。
