@@ -73,10 +73,14 @@ fn notice(
     })
 }
 
-/// 发布版为 exe 所在目录；debug 构建（含 tauri dev）为 src-tauri/
+/// 发布版为 exe 所在目录；Linux 使用 XDG 数据目录（AppImage 的程序目录是只读挂载点）；debug 构建（含 tauri dev）为 src-tauri/
 pub fn base_dir() -> io::Result<PathBuf> {
     if cfg!(debug_assertions) {
         return Ok(PathBuf::from(env!("CARGO_MANIFEST_DIR")));
+    }
+    #[cfg(target_os = "linux")]
+    {
+        return linux_data_home();
     }
     let exe = std::env::current_exe()?;
     exe.parent()
@@ -84,12 +88,29 @@ pub fn base_dir() -> io::Result<PathBuf> {
         .ok_or_else(|| io::Error::other("无法确定程序所在目录"))
 }
 
+/// Linux 的默认数据目录：$XDG_DATA_HOME/gpt-image-playground，
+/// 未设置或不是绝对路径时使用 ~/.local/share/gpt-image-playground
+#[cfg(target_os = "linux")]
+fn linux_data_home() -> io::Result<PathBuf> {
+    let data_home = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| {
+            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local").join("share"))
+        })
+        .ok_or_else(|| io::Error::other("无法确定用户数据目录"))?;
+    Ok(data_home.join("gpt-image-playground"))
+}
+
 fn default_dir(base: &Path) -> PathBuf {
-    base.join(if cfg!(debug_assertions) {
-        "dev-data"
+    if cfg!(debug_assertions) {
+        base.join("dev-data")
+    } else if cfg!(target_os = "linux") {
+        // base 已经是应用专属目录，不再多套一层 data
+        base.to_path_buf()
     } else {
-        "data"
-    })
+        base.join("data")
+    }
 }
 
 /// 本次运行使用的数据目录：prepare 之后固定不变；之前（或单元测试中）为默认位置

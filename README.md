@@ -138,7 +138,7 @@
 
 ## 🚀 部署与使用
 
-Windows 用户可以直接安装桌面客户端；网页版可以部署到 Vercel、GitHub Pages、Cloudflare Workers、Docker 或任意静态文件服务器。
+Windows 用户可以直接安装桌面客户端；网页版可以部署到 Vercel、GitHub Pages、Cloudflare Workers、Docker 或任意静态文件服务器。Linux 用户可以从源码构建带应用内更新的 AppImage，步骤见 [Linux AppImage](docs/linux-appimage.md)。
 
 部署时可以通过环境变量 `VITE_DEFAULT_API_URL` 提供**预置配置**：部署端预先加入用户配置列表的 API 配置，格式与用户自建的配置相同，用户打开页面通常只需补充 API Key。
 

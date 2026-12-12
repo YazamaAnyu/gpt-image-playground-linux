@@ -13,6 +13,8 @@
     "test:watch": "vitest",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
+    "tauri:build:linux": "node scripts/build-linux-appimage.mjs",
+    "tauri:config:linux": "node scripts/build-linux-appimage.mjs --config-only",
     "notices": "node scripts/build-notices.mjs"
   },
   "dependencies": {

@@ -1,0 +1,120 @@
+name: Build Linux AppImage
+
+# 只由推送 v* tag 触发，产出 AppImage、更新包、签名和 latest.json。
+# 使用前在仓库 Secrets 中设置 TAURI_SIGNING_PRIVATE_KEY 与 TAURI_SIGNING_PRIVATE_KEY_PASSWORD，
+# 并确认 src-tauri/updater.pubkey 与私钥配对。
+# 如果只用 Linux，请在 Actions 中停用 Build Desktop Client（tauri-release.yml），
+# 避免两个工作流同时写 latest.json 导致另一个平台的条目被覆盖。
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$SIGNING_KEY" ]]; then
+            echo "TAURI_SIGNING_PRIVATE_KEY is not set. Skipping Linux build."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: check
+    if: ${{ needs.check.outputs.enabled == 'true' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check version and extract release notes
+        id: meta
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(jq -r .version package.json)
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::tag $TAG 与 package.json 的版本 $version 不一致"
+            exit 1
+          fi
+          cargo_version=$(grep -m1 '^version' src-tauri/Cargo.toml | cut -d '"' -f2)
+          if [[ "$cargo_version" != "$version" ]]; then
+            echo "::error::src-tauri/Cargo.toml 的版本 $cargo_version 与 package.json 的版本 $version 不一致"
+            exit 1
+          fi
+          awk -v head="## v$version（" 'index($0, head) == 1 { found = 1; print; next } found && /^## v/ { exit } found { print }' RELEASE.md > release-notes.md
+          if [[ ! -s release-notes.md ]]; then
+            echo "::error::RELEASE.md 中没有 v$version 的发布记录"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      # 先把现有 latest.json 下载下来，打包时合并其它平台的条目，避免只发布 Linux 时覆盖掉 Windows
+      - name: Load existing updater manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          mkdir -p dist-release
+          gh release download "$TAG" -p latest.json -O dist-release/latest.base.json || true
+
+      - name: Build AppImage
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          GIP_RELEASE_REPO: ${{ github.repository }}
+        run: npm run tauri:build:linux
+
+      - name: Generate latest.json
+        env:
+          GIP_RELEASE_REPO: ${{ github.repository }}
+        run: node scripts/build-linux-appimage.mjs --package-only --base dist-release/latest.base.json
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
+          fi
+          shopt -s nullglob
+          assets=(src-tauri/target/release/bundle/appimage/*.AppImage src-tauri/target/release/bundle/appimage/*.AppImage.sig)
+          for f in src-tauri/target/release/bundle/appimage/*.AppImage.tar.gz; do
+            assets+=("$f" "$f.sig")
+          done
+          gh release upload "$TAG" "${assets[@]}" dist-release/latest.json --clobber
+          gh release edit "$TAG" --title "$TAG" --notes-file release-notes.md --draft=false --prerelease=false

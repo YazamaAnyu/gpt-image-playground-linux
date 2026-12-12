@@ -1,4 +1,8 @@
-export const RELEASE_REPO = 'CookSleep/gpt_image_playground'
+// 构建时可用 VITE_RELEASE_REPO 指向自己的 fork，更新弹窗的版本列表与更新源保持一致
+const configuredRepo = import.meta.env.VITE_RELEASE_REPO?.trim() ?? ''
+export const RELEASE_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(configuredRepo)
+  ? configuredRepo
+  : 'CookSleep/gpt_image_playground'
 export const RELEASES_PAGE_URL = `https://github.com/${RELEASE_REPO}/releases`
 export const LICENSE_URL = `https://github.com/${RELEASE_REPO}/blob/main/LICENSE`
 export const RELEASES_PER_PAGE = 10
