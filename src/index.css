@@ -4,6 +4,7 @@
 
 :root {
   --background: 0 0% 100%;
+  --page-bg: #fafafa;
   --foreground: 240 10% 10%;
   --muted: 240 5% 96%;
   --muted-foreground: 240 4% 46%;
@@ -149,6 +150,7 @@ body.drag-selecting * {
 
 :root.dark {
   --background: 240 10% 4%;
+  --page-bg: #09090b;
   --foreground: 0 0% 98%;
   --muted: 240 4% 16%;
   --muted-foreground: 240 5% 65%;
@@ -301,7 +303,7 @@ body.drag-selecting * {
 
   /* 画廊任务卡与收藏集卡片共用外壳 */
   .gallery-card {
-    @apply relative cursor-pointer touch-pan-y overflow-hidden rounded-xl border bg-card will-change-transform transition-[box-shadow,border-color,background-color,transform] duration-200 hover:shadow-lg dark:hover:bg-gray-800/80;
+    @apply relative cursor-pointer touch-pan-y overflow-hidden rounded-xl border bg-card transition-[box-shadow,border-color,background-color,transform] duration-200 hover:shadow-lg dark:hover:bg-gray-800/80;
   }
 
   .gallery-card-idle {
@@ -747,4 +749,59 @@ input[type="number"] {
 /* 文本框自身承载原生滚动条，沿边框圆角裁切。 */
 textarea.ios-rounded-scroll-fix {
   clip-path: border-box;
+}
+
+/* 减少透明效果：关闭全站毛玻璃滤镜，并提高常驻表面的不透明度。
+   Linux 默认开启（见 settingsSchema），可在「设置 → 外观配置 → 效果」中关闭。 */
+:root[data-reduced-transparency='true'] *,
+:root[data-reduced-transparency='true'] *::before,
+:root[data-reduced-transparency='true'] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-reduced-transparency='true'] {
+  --surface: rgb(255 255 255 / 0.98);
+  --popover: rgb(255 255 255 / 0.98);
+  --backdrop: rgb(0 0 0 / 0.35);
+}
+
+:root.dark[data-reduced-transparency='true'] {
+  --surface: rgb(24 24 27 / 0.98);
+  --popover: rgb(39 39 42 / 0.98);
+  --backdrop: rgb(0 0 0 / 0.55);
+}
+
+:root[data-reduced-transparency='true'] .bg-chrome\/80 {
+  background-color: rgb(var(--chrome) / 0.96);
+}
+
+:root[data-reduced-transparency='true'] .bg-white\/70 {
+  background-color: rgb(255 255 255 / 0.96);
+}
+
+:root.dark[data-reduced-transparency='true'] .dark\:bg-gray-900\/70 {
+  background-color: rgb(24 24 27 / 0.96);
+}
+
+/* 客户端窗口：无边框窗口使用透明背景，内容按 12px 圆角裁切，四角露出桌面。
+   圆角与裁切放在 body 上，直接渲染到 body 的弹窗和标题栏也会一起被裁切；
+   body 自身保持透明，避免背景被传播到整个画布而把圆角填满。
+   transform 让 fixed 元素以 body 为包含块，从而受 overflow 影响。 */
+html.tauri {
+  background-color: transparent !important;
+}
+
+html.tauri body {
+  height: 100dvh;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: transparent !important;
+  transform: translateZ(0);
+}
+
+html.tauri #root {
+  height: 100%;
+  background-color: var(--page-bg);
+  box-shadow: inset 0 0 0 1px var(--edge);
 }

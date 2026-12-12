@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { initStore, setPresetImportedSettings, syncCloudData, useStore } from './store'
 import { isPresetConfigOnlyEnabled } from './lib/presetConfig'
 import { hasSyncContentSelected, validateSyncConnectionConfig } from './lib/syncConfig'
@@ -57,12 +57,16 @@ export default function App() {
   const writeLogFile = useStore((s) => s.settings.writeLogFile)
   const saveLocationMode = useStore((s) => s.settings.saveLocationMode)
   const autoCheckUpdate = useStore((s) => s.settings.autoCheckUpdate)
+  const reducedTransparency = useStore((s) => s.settings.reducedTransparency)
   const privacyModeEpoch = useStore((s) => s.privacyModeEpoch)
   const settingsModalEpoch = useStore((s) => s.settingsModalEpoch)
   const [startupImportDone, setStartupImportDone] = useState(false)
   useDockerApiUrlMigrationNotice()
   useAppFonts()
   useColorMode()
+  useLayoutEffect(() => {
+    document.documentElement.dataset.reducedTransparency = reducedTransparency ? 'true' : 'false'
+  }, [reducedTransparency])
   useGlobalClickSuppression()
   useCloseConfirm()
   useSaveLocationPrompt()

@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   getImageStats: vi.fn(),
 }))
 
-vi.mock('./platform', () => ({ isTauri: true }))
+vi.mock('./platform', () => ({ isTauri: true, isLinux: false }))
 vi.mock('./db', () => mocks.db)
 vi.mock('./dbTauri', async (importOriginal) => ({
   ...await importOriginal<typeof import('./dbTauri')>(),

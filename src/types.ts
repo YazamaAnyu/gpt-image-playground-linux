@@ -219,6 +219,8 @@ export interface AppSettings {
   /** 切换隐私模式的快捷键，如 Ctrl+Shift+H；空字符串表示禁用 */
   privacyModeShortcut: string
   colorMode: ColorMode
+  /** 减少毛玻璃模糊和半透明表面，降低 GPU 占用 */
+  reducedTransparency: boolean
   uiFont: FontMode
   /** uiFont 为 custom 时使用的本机字体名称 */
   uiFontName: string

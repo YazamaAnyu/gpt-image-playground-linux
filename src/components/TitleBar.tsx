@@ -31,7 +31,7 @@ export default function TitleBar() {
   const run = (action: string, fn: () => Promise<void>) => fn().catch((err) => console.error(`${action}失败：`, err))
 
   return (
-    <div data-no-drag-select className="fixed inset-x-0 top-0 z-[130] flex select-none" style={{ height: TITLEBAR_HEIGHT }}>
+    <div data-no-drag-select className="fixed inset-x-0 top-0 z-[130] flex select-none overflow-hidden rounded-t-xl" style={{ height: TITLEBAR_HEIGHT }}>
       <div data-tauri-drag-region className="flex-1" />
       <button type="button" aria-label="最小化" className={`${BUTTON} hover:bg-fill-hover`} onClick={() => run('最小化窗口', () => getCurrentWindow().minimize())}>
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor" /></svg>

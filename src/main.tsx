@@ -5,7 +5,7 @@ import 'streamdown/styles.css'
 import 'katex/dist/katex.min.css'
 import './index.css'
 import { getProxySetting } from './lib/networkProxy'
-import { installBrowserBehaviorGuards, installExternalLinkHandler, isTauri, TITLEBAR_HEIGHT } from './lib/platform'
+import { installBrowserBehaviorGuards, installExternalLinkHandler, isLinux, isTauri, TITLEBAR_HEIGHT } from './lib/platform'
 import { installTauriLog } from './lib/tauriLog'
 import { installTauriStorageFlush, loadTauriStorage } from './lib/tauriStorage'
 import { installMobileViewportGuards } from './lib/viewport'
@@ -23,7 +23,10 @@ if (CSS.supports('selector(::-webkit-scrollbar)')) {
   probe.remove()
 }
 
+document.documentElement.dataset.reducedTransparency = isLinux ? 'true' : 'false'
+
 if (isTauri) {
+  document.documentElement.classList.add('tauri')
   installTauriLog()
   installExternalLinkHandler()
   installBrowserBehaviorGuards()

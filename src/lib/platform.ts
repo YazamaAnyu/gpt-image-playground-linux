@@ -4,6 +4,7 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 export const isTauri = detectTauri()
 export const isMac = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform)
 export const isIOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+export const isLinux = typeof navigator !== 'undefined' && /Linux/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgent)
 
 /** 客户端自绘标题栏的高度（src/components/TitleBar.tsx），页面经 `--safe-area-top` 让出；网页版为 0 */
 export const TITLEBAR_HEIGHT = isTauri ? 32 : 0

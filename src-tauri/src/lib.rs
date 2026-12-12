@@ -191,6 +191,12 @@ pub fn run() {
             } else {
                 tauri::window::Color(249, 250, 251, 255)
             };
+            // 透明窗口不能再画不透明底色，否则 body 圆角外侧会变成黑/白直角
+            let bg = if app.config().app.windows[0].transparent {
+                tauri::window::Color(bg.0, bg.1, bg.2, 0)
+            } else {
+                bg
+            };
             // 主窗口在 tauri.conf.json 中设为 create: false，改由代码创建以便拦截新窗口。
             // 外部链接由前端转给系统浏览器，其余 target="_blank" 和 window.open 一律拒绝，避免出现不受管理的 WebView2 弹窗
             let builder = tauri::WebviewWindowBuilder::from_config(

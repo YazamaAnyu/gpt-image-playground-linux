@@ -11,6 +11,7 @@ import { normalizeBatchPromptConcurrency } from '../lib/batchPrompts'
 import { normalizeStreamPartialImages } from '../lib/defaultApiUrl'
 import { normalizeFontMode } from '../lib/fonts'
 import { isRecord } from '../lib/isRecord'
+import { isLinux } from '../lib/platform'
 import { isPresetConfigOnlyEnabled, isPresetProfile } from '../lib/presetRegistry'
 import { DEFAULT_PRIVACY_MODE_SHORTCUT, normalizeShortcutSetting } from '../lib/keyboardShortcut'
 import {
@@ -64,6 +65,7 @@ export const APP_SETTINGS_SCOPE = {
   enterSubmit: 'sync',
   privacyModeShortcut: 'sync',
   colorMode: 'sync',
+  reducedTransparency: 'local',
   uiFont: 'sync',
   uiFontName: 'sync',
   monoFont: 'sync',
@@ -196,6 +198,7 @@ export function normalizeSettings(input: Partial<AppSettings> | unknown): AppSet
     enterSubmit: typeof record.enterSubmit === 'boolean' ? record.enterSubmit : false,
     privacyModeShortcut: normalizeShortcutSetting(record.privacyModeShortcut, DEFAULT_PRIVACY_MODE_SHORTCUT),
     colorMode: record.colorMode === 'light' || record.colorMode === 'dark' ? record.colorMode : 'system',
+    reducedTransparency: typeof record.reducedTransparency === 'boolean' ? record.reducedTransparency : isLinux,
     uiFont: normalizeFontMode(record.uiFont),
     uiFontName: typeof record.uiFontName === 'string' ? record.uiFontName.trim() : '',
     monoFont: normalizeFontMode(record.monoFont),

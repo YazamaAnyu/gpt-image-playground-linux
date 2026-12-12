@@ -25,7 +25,7 @@ import {
   validateApiProfile,
 } from './profileConfig'
 
-const platform = vi.hoisted(() => ({ isTauri: false }))
+const platform = vi.hoisted(() => ({ isTauri: false, isLinux: false }))
 vi.mock('../lib/platform', () => platform)
 
 afterEach(() => {

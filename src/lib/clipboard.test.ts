@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('@tauri-apps/plugin-clipboard-manager', () => ({ writeText: vi.fn() }))
-vi.mock('./platform', () => ({ isTauri: true, apiFetch: mocks.apiFetch }))
+vi.mock('./platform', () => ({ isTauri: true, isLinux: false, apiFetch: mocks.apiFetch }))
 
 import { copyImageSourceToClipboard } from './clipboard'
 

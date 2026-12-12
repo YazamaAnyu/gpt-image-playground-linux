@@ -1,5 +1,6 @@
 import type { AppSettings } from '../../types'
 import Select from '../Select'
+import { Switch } from '../Switch'
 import FontSettingField from './FontSettingField'
 import { SETTING_SELECT_SM_CLASS, SettingRow } from './settingFields'
 
@@ -30,6 +31,20 @@ export default function AppearanceSettingsTab({ draft, commitSettings }: Appeara
             </div>
           )}
           description="选择“跟随系统”时，随系统的浅色或深色设置自动切换。"
+        />
+      </section>
+      <section className="space-y-4">
+        <h4 className="text-sm font-bold text-fg">效果</h4>
+        <SettingRow
+          label="减少透明效果"
+          control={(
+            <Switch
+              checked={draft.reducedTransparency}
+              onChange={(checked) => commitSettings({ ...draft, reducedTransparency: checked })}
+              label="减少透明效果"
+            />
+          )}
+          description="关闭毛玻璃模糊并提高表面不透明度，降低 GPU 占用；在 NVIDIA 显卡、远程桌面或低配设备上更流畅。"
         />
       </section>
       <section className="space-y-4">
