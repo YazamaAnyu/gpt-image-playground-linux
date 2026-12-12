@@ -126,6 +126,7 @@
 
 - 运行 AppImage 需要 FUSE：Arch 系安装 `fuse2`，Debian/Ubuntu 安装 `libfuse2`。无法挂载时可临时用 `--appimage-extract-and-run` 启动，但应用内更新应以正常 AppImage 方式运行。
 - 数据默认保存在 `$XDG_DATA_HOME/gpt-image-playground`（通常是 `~/.local/share/gpt-image-playground`），替换 AppImage 不会影响数据。
+- 客户端窗口使用 12px 圆角，非最大化时四角透明。Linux 默认在「设置 → 外观配置 → 效果」中开启「减少透明效果」，关闭毛玻璃模糊以降低 NVIDIA 等显卡的 GPU 占用；需要毛玻璃效果时可以在该处关闭。
 
 **应用内更新**
 
