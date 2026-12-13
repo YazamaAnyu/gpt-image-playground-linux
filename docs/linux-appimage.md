@@ -36,7 +36,7 @@
 ## 本地构建
 
 ```bash
-export GIP_RELEASE_REPO=你的用户名/gpt_image_playground
+export GIP_RELEASE_REPO=你的用户名/gpt-image-playground-linux
 export TAURI_SIGNING_PRIVATE_KEY="$HOME/.tauri/gpt-image-playground.key"
 export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(cat "$HOME/.tauri/gpt-image-playground.password")"
 

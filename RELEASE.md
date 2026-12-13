@@ -13,6 +13,7 @@
 
 ### 变更
 
+- 仓库更名为 `gpt-image-playground-linux`，更新源、README 和关于页中的本分支链接同步调整。
 - 客户端窗口改为 12px 圆角，非最大化时四角透明，与界面内部的圆角设计保持一致。
 - Linux 数据目录改为 `$XDG_DATA_HOME/gpt-image-playground`，避免 AppImage 的只读挂载目录导致数据无法写入。
 - README 调整为个人使用分支说明，保留 Linux 安装、编译和更新文档，其他平台与部署方式引导至上游。

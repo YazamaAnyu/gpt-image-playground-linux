@@ -4,9 +4,9 @@
 
 # GPT Image Playground
 
-[![GitHub Repo stars](https://img.shields.io/github/stars/YazamaAnyu/gpt_image_playground?style=flat-square&color=eab308)](https://github.com/YazamaAnyu/gpt_image_playground/stargazers)
-[![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-4A90D9?style=flat-square&logo=linux&logoColor=white)](https://github.com/YazamaAnyu/gpt_image_playground/releases/latest)
-[![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/YazamaAnyu/gpt_image_playground/blob/main/LICENSE)
+[![GitHub Repo stars](https://img.shields.io/github/stars/YazamaAnyu/gpt-image-playground-linux?style=flat-square&color=eab308)](https://github.com/YazamaAnyu/gpt-image-playground-linux/stargazers)
+[![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-4A90D9?style=flat-square&logo=linux&logoColor=white)](https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/YazamaAnyu/gpt-image-playground-linux/blob/main/LICENSE)
 [![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
@@ -32,7 +32,7 @@
 >
 > **关于上游**：本分支基于 [CookSleep/gpt_image_playground](https://github.com/CookSleep/gpt_image_playground)（MIT License）修改，原始版权归 CookSleep 所有，不是官方发布渠道。功能说明、接口文档、Windows 客户端和其他部署方式以上游仓库为准；如果这个项目对你有帮助，欢迎给上游仓库点 Star。
 >
-> Linux 安装包见 [Releases](https://github.com/YazamaAnyu/gpt_image_playground/releases/latest)，编译、安装和更新说明见下方 [Linux AppImage](#linux-appimage) 与 [docs/linux-appimage.md](docs/linux-appimage.md)。
+> Linux 安装包见 [Releases](https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/latest)，编译、安装和更新说明见下方 [Linux AppImage](#linux-appimage) 与 [docs/linux-appimage.md](docs/linux-appimage.md)。
 
 > 💡 **提示**：Vercel 体验版使用 `.dev` 域名，受安全策略限制通常只能调用 HTTPS 接口。需要调用内网或本地 HTTP API 时，请使用 GitHub Pages 版本或自行部署。
 
@@ -114,7 +114,7 @@
 
 **安装**
 
-- 在 [Releases](https://github.com/YazamaAnyu/gpt_image_playground/releases/latest) 下载 `GPT.Image.Playground_<版本>_amd64.AppImage`。
+- 在 [Releases](https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/latest) 下载 `GPT.Image.Playground_<版本>_amd64.AppImage`。
 - 建议放在可写目录（更新需要覆盖自身文件），例如 `~/Applications`：
 
   ```bash

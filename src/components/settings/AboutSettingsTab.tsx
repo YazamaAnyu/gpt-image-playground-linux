@@ -186,8 +186,8 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
         <AboutRow
           icon={<GithubIcon className="h-4 w-4" />}
           title="本分支仓库"
-          subtitle="YazamaAnyu/gpt_image_playground"
-          href="https://github.com/YazamaAnyu/gpt_image_playground"
+          subtitle="YazamaAnyu/gpt-image-playground-linux"
+          href="https://github.com/YazamaAnyu/gpt-image-playground-linux"
           right={EXTERNAL}
         />
         <AboutRow
@@ -250,7 +250,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
         <AboutRow
           icon={FEEDBACK_ICON}
           title="反馈本分支问题"
-          href="https://github.com/YazamaAnyu/gpt_image_playground/issues"
+          href="https://github.com/YazamaAnyu/gpt-image-playground-linux/issues"
           right={EXTERNAL}
         />
         <AboutRow
