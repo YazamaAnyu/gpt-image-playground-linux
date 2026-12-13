@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import type { ReleaseCache, ReleaseInfo } from '../lib/releaseUpdates'
-import { getReleasesApiUrl, isReleaseCacheFresh, RELEASE_CACHE_TTL_MS, mergeReleasePage, parseReleaseCache, parseReleasePage } from '../lib/releaseUpdates'
+import { getLatestJsonUrl, getReleasesApiUrl, isReleaseCacheFresh, RELEASE_CACHE_TTL_MS, mergeReleasePage, parseLatestJson, parseReleaseCache, parseReleasePage } from '../lib/releaseUpdates'
 import { readLocal, writeLocal } from '../lib/localRecord'
 import { apiFetch } from '../lib/platform'
 
@@ -35,6 +35,15 @@ async function fetchReleasePage(page: number) {
   return parseReleasePage(await res.json())
 }
 
+/** Releases API 未登录限流时的回退：latest.json 是 Release 资产，不受 API 每小时 60 次的限制 */
+async function fetchLatestFallback() {
+  const res = await apiFetch(`${getLatestJsonUrl()}?t=${Date.now()}`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const latest = parseLatestJson(await res.json())
+  if (!latest) throw new Error('更新信息格式不正确')
+  return latest
+}
+
 function applyCache(cache: ReleaseCache) {
   useReleaseUpdates.setState({ releases: cache.releases, pages: cache.pages, hasMore: cache.hasMore, checkError: '' })
 }
@@ -55,10 +64,18 @@ export function checkForUpdates(ttl = RELEASE_CACHE_TTL_MS) {
       applyCache(next)
       return next.releases[0]
     } catch (err) {
-      // 失败时退回过期缓存，避免弹窗中已显示的内容消失
-      if (cache) applyCache(cache)
-      useReleaseUpdates.setState({ checkError: err instanceof Error ? err.message : String(err) })
-      throw err
+      try {
+        const latest = await fetchLatestFallback()
+        const next: ReleaseCache = { fetchedAt: Date.now(), pages: 1, hasMore: false, releases: [latest] }
+        writeLocal(CACHE_KEY, JSON.stringify(next))
+        applyCache(next)
+        return latest
+      } catch {
+        // 失败时退回过期缓存，避免弹窗中已显示的内容消失
+        if (cache) applyCache(cache)
+        useReleaseUpdates.setState({ checkError: err instanceof Error ? err.message : String(err) })
+        throw err
+      }
     }
   })().finally(() => {
     checking = null

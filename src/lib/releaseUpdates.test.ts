@@ -4,9 +4,11 @@ import {
   isReleaseCacheFresh,
   MANUAL_CHECK_MIN_INTERVAL_MS,
   mergeReleasePage,
+  parseLatestJson,
   parseReleaseCache,
   parseReleasePage,
   RELEASE_CACHE_TTL_MS,
+  RELEASES_PAGE_URL,
   RELEASES_PER_PAGE,
   shouldShowUpdate,
   stripReleaseHeading,
@@ -145,5 +147,25 @@ describe('stripReleaseHeading', () => {
 
   it('只去掉第一个标题', () => {
     expect(stripReleaseHeading('## v0.7.17\n## v0.7.17 补充', '0.7.17')).toBe('## v0.7.17 补充')
+  })
+})
+
+describe('parseLatestJson', () => {
+  it('把 latest.json 转成 ReleaseInfo，兼容带 v 前缀的版本号', () => {
+    expect(parseLatestJson({ version: '0.9.12', notes: '## v0.9.12\n\n- 内容', pub_date: '2026-12-13T00:00:00Z' })).toEqual({
+      tag: 'v0.9.12',
+      version: '0.9.12',
+      body: '## v0.9.12\n\n- 内容',
+      publishedAt: '2026-12-13T00:00:00Z',
+      url: `${RELEASES_PAGE_URL}/tag/v0.9.12`,
+    })
+    expect(parseLatestJson({ version: 'v0.9.12' })?.tag).toBe('v0.9.12')
+  })
+
+  it('缺少版本或格式不正确时返回 null', () => {
+    expect(parseLatestJson(null)).toBeNull()
+    expect(parseLatestJson({})).toBeNull()
+    expect(parseLatestJson({ version: '' })).toBeNull()
+    expect(parseLatestJson({ version: 1 })).toBeNull()
   })
 })

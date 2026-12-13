@@ -32,6 +32,27 @@ export function getReleasesApiUrl(page: number) {
   return `https://api.github.com/repos/${RELEASE_REPO}/releases?per_page=${RELEASES_PER_PAGE}&page=${page}`
 }
 
+/** 更新清单地址；GitHub API 限流时作为回退来源，静态资源不受 API 每小时 60 次的限制 */
+export function getLatestJsonUrl() {
+  return `https://github.com/${RELEASE_REPO}/releases/latest/download/latest.json`
+}
+
+/** 把 latest.json 转成与 Releases API 相同的结构，供更新弹窗显示 */
+export function parseLatestJson(raw: unknown): ReleaseInfo | null {
+  if (!raw || typeof raw !== 'object') return null
+  const record = raw as Record<string, unknown>
+  const version = typeof record.version === 'string' ? record.version.trim().replace(/^v/i, '') : ''
+  if (!version) return null
+  const tag = `v${version}`
+  return {
+    tag,
+    version,
+    body: typeof record.notes === 'string' ? record.notes : '',
+    publishedAt: typeof record.pub_date === 'string' ? record.pub_date : '',
+    url: `${RELEASES_PAGE_URL}/tag/${encodeURIComponent(tag)}`,
+  }
+}
+
 /** 按数字逐段比较版本号，忽略前缀 v 和预发布后缀 */
 export function compareVersions(a: string, b: string) {
   const toParts = (v: string) => v.trim().replace(/^v/i, '').split(/[-+]/)[0].split('.').map((part) => Number.parseInt(part, 10) || 0)
