@@ -69,7 +69,7 @@ console.log('构建前端…')
 execFileSync('npm', ['run', 'build'], { cwd: root, stdio: 'inherit' })
 
 console.log('构建 Electron AppImage…')
-const build = spawnSync('npx', ['electron-builder', '--linux', 'AppImage'], {
+const build = spawnSync('npx', ['electron-builder', '--linux', 'AppImage', '--publish', 'never'], {
   cwd: root,
   stdio: 'inherit',
   env: { ...process.env, GIP_RELEASE_REPO: repo },

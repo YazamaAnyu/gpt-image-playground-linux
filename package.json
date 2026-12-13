@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "electron:dev": "electron .",
-    "electron:build": "npm run build && electron-builder --linux AppImage",
+    "electron:build": "npm run build && electron-builder --linux AppImage --publish never",
     "electron:release": "node scripts/build-electron-appimage.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
