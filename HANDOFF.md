@@ -39,19 +39,19 @@
 
 ---
 
-## 2. 当前状态（2026-12-13）
+## 2. 当前状态（2026-12-14）
 
 | 项目 | 状态 |
 |---|---|
-| 当前版本 | `0.10.1`（基于上游 v0.10.0） |
-| 最新提交 | `41d7ccc chore: 发布 v0.10.1` |
-| 标签 | `v0.10.1` 指向 `41d7ccc` |
+| 当前版本 | `0.10.2`（基于上游 v0.10.0） |
+| 最新提交 | `895891d chore: 发布 v0.10.2` |
+| 标签 | `v0.10.2` 指向 `895891d` |
 | 分支 | `main`，与 `origin/main` 同步 |
 | 工作区 | 除本地交接文档 `HANDOFF.md` 外干净 |
-| 已安装 AppImage | `~/Applications/GPT-Image-Playground.AppImage`，v0.10.1 Electron 版 |
+| 已安装 AppImage | `~/Applications/GPT-Image-Playground.AppImage`，v0.10.2 Electron 版 |
 | 应用数据 | `~/.local/share/gpt-image-playground` |
 | 构建产物 | `dist/`、`dist-electron/`、`dist-release-electron/` 存在；`src-tauri/target` 未构建 |
-| 测试 | 122 个测试文件 / 2512 项通过 |
+| 测试 | 134 个测试文件 / 2611 项通过 |
 
 Git 远端：
 
@@ -198,7 +198,7 @@ npm run build
 npm test
 ```
 
-测试数量：122 个文件 / 2512 项。
+测试数量：134 个文件 / 2611 项。
 
 ### 5.3 构建 Electron AppImage
 
