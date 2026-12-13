@@ -43,12 +43,12 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前版本 | `0.10.0`（上游 v0.10.0 同步） |
-| 最新提交 | `4a70e32 merge upstream v0.10.0` |
-| 标签 | 最新发布为 `v0.9.14`；v0.10.0 尚未打标签 |
+| 当前版本 | `0.10.1`（基于上游 v0.10.0） |
+| 最新提交 | `41d7ccc chore: 发布 v0.10.1` |
+| 标签 | `v0.10.1` 指向 `41d7ccc` |
 | 分支 | `main`，与 `origin/main` 同步 |
 | 工作区 | 除本地交接文档 `HANDOFF.md` 外干净 |
-| 已安装 AppImage | `~/Applications/GPT-Image-Playground.AppImage`，v0.9.14 Electron 版 |
+| 已安装 AppImage | `~/Applications/GPT-Image-Playground.AppImage`，v0.10.1 Electron 版 |
 | 应用数据 | `~/.local/share/gpt-image-playground` |
 | 构建产物 | `dist/`、`dist-electron/`、`dist-release-electron/` 存在；`src-tauri/target` 未构建 |
 | 测试 | 122 个测试文件 / 2512 项通过 |
@@ -60,7 +60,7 @@ origin    git@github.com:YazamaAnyu/gpt-image-playground-linux.git
 upstream  https://github.com/CookSleep/gpt_image_playground.git
 ```
 
-Release：https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/tag/v0.9.14
+Release：https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/tag/v0.10.1
 
 ---
 
