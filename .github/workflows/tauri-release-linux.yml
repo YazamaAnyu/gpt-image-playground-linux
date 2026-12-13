@@ -1,13 +1,9 @@
 name: Build Linux AppImage
 
-# 只由推送 v* tag 触发，产出 AppImage、更新包、签名和 latest.json。
-# 使用前在仓库 Secrets 中设置 TAURI_SIGNING_PRIVATE_KEY 与 TAURI_SIGNING_PRIVATE_KEY_PASSWORD，
-# 并确认 src-tauri/updater.pubkey 与私钥配对。
-# 如果只用 Linux，请在 Actions 中停用 Build Desktop Client（tauri-release.yml），
-# 避免两个工作流同时写 latest.json 导致另一个平台的条目被覆盖。
+# 已由 electron-release-linux.yml 替代。保留本工作流供手动回退构建 Tauri AppImage；
+# 不再由 v* 标签自动触发，避免两个工作流同时写 latest.json。
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write

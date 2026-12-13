@@ -1,9 +1,9 @@
 name: Build Desktop Client
 
-# 只由推送 v* tag 触发，构建最新及以后的版本；不提供为已有 tag 手动重新构建的入口
+# 已停用：本分支发布 Linux Electron AppImage，Windows 客户端以上游为准。
+# 保留工作流文件供上游合并参考；不再由 v* 标签自动触发。
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read

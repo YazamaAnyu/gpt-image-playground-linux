@@ -1,0 +1,101 @@
+name: Build Linux Electron AppImage
+
+# 只由推送 v* 标签触发：校验版本、构建 Electron AppImage、签名并发布。
+# 需要 Secrets：TAURI_SIGNING_PRIVATE_KEY（私钥内容）和 TAURI_SIGNING_PRIVATE_KEY_PASSWORD。
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-electron-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$SIGNING_KEY" ]]; then
+            echo "TAURI_SIGNING_PRIVATE_KEY is not set. Skipping Electron build."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: check
+    if: ${{ needs.check.outputs.enabled == 'true' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check version and extract release notes
+        id: meta
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(jq -r .version package.json)
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::tag $TAG 与 package.json 的版本 $version 不一致"
+            exit 1
+          fi
+          cargo_version=$(grep -m1 '^version' src-tauri/Cargo.toml | cut -d '"' -f2)
+          if [[ "$cargo_version" != "$version" ]]; then
+            echo "::error::src-tauri/Cargo.toml 的版本 $cargo_version 与 package.json 不一致"
+            exit 1
+          fi
+          awk -v head="## v$version（" 'index($0, head) == 1 { found = 1; print; next } found && /^## v/ { exit } found { print }' RELEASE.md > release-notes.md
+          if [[ ! -s release-notes.md ]]; then
+            echo "::error::RELEASE.md 中没有 v$version 的发布记录"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prepare signing key
+        env:
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "$SIGNING_KEY" > "$RUNNER_TEMP/keys/updater.key"
+          chmod 600 "$RUNNER_TEMP/keys/updater.key"
+          echo "TAURI_SIGNING_PRIVATE_KEY_PATH=$RUNNER_TEMP/keys/updater.key" >> "$GITHUB_ENV"
+
+      - name: Build and sign AppImage
+        env:
+          GIP_RELEASE_REPO: ${{ github.repository }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run electron:release
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
+          fi
+          shopt -s nullglob
+          assets=(dist-release-electron/*.AppImage dist-release-electron/*.AppImage.sig dist-release-electron/latest.json)
+          if [[ ${#assets[@]} -eq 0 ]]; then
+            echo "::error::dist-release-electron 中没有可上传的产物"
+            exit 1
+          fi
+          gh release upload "$TAG" "${assets[@]}" --clobber
+          gh release edit "$TAG" --title "$TAG" --notes-file release-notes.md --draft=false --prerelease=false

@@ -94,6 +94,15 @@ if (missing.length) {
 }
 section(`前端依赖（共 ${npm.size} 个包）`, [...npm.keys()].sort().map((k) => npm.get(k)).join('\n\n'))
 
+// Electron 是 devDependency，但运行时和 Chromium 会随 AppImage 分发；完整 Chromium 许可见安装包内的 LICENSES.chromium.html
+const electronPkg = JSON.parse(readFileSync('node_modules/electron/package.json', 'utf8'))
+section(`Electron ${electronPkg.version}（MIT）`, [
+  '项目地址：https://github.com/electron/electron',
+  '本应用通过 Electron 分发 Chromium；完整 Chromium 第三方许可见安装包内的 LICENSES.chromium.html。',
+  '',
+  read('node_modules/electron/LICENSE'),
+].join('\n'))
+
 mkdirSync('src/assets', { recursive: true })
 writeFileSync(OUT, `${parts.join('\n')}\n`)
 console.log(`已生成 ${OUT}：Rust 依赖 ${rustSeen.size} 个、前端依赖 ${npm.size} 个。`)

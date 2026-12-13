@@ -12,7 +12,8 @@
 
 **支持 GPT Image、Gemini（Nano Banana）、Grok 和 Seedream 的图片生成与编辑工具**
 
-提供 Web UI 和 Windows / Linux（AppImage）客户端，支持 OpenAI 兼容、Google、xAI、字节跳动、New API、sub2api 和 fal.ai 接口，也可通过自定义供应商配置接入非标准 API。<br>
+上游项目提供 Web UI 和 Windows 客户端；本仓库提供 Linux AppImage。`main` 分支的 Linux 客户端外壳已从 Tauri（WebKitGTK）迁移到 **Electron（Chromium）**，以解决 NVIDIA + Wayland 下 WebKitGTK 的滚动和输入卡顿；功能、界面和本地数据格式保持不变。<br>
+支持 OpenAI 兼容、Google、xAI、字节跳动、New API、sub2api 和 fal.ai 接口，也可通过自定义供应商配置接入非标准 API。<br>
 支持文本生图、参考图编辑、画板标注、遮罩编辑与 Agent 多轮对话，图片和历史记录保存在本地。
 
 <br>
@@ -32,7 +33,9 @@
 >
 > **关于上游**：本分支基于 [CookSleep/gpt_image_playground](https://github.com/CookSleep/gpt_image_playground)（MIT License）修改，原始版权归 CookSleep 所有，不是官方发布渠道。功能说明、接口文档、Windows 客户端和其他部署方式以上游仓库为准；如果这个项目对你有帮助，欢迎给上游仓库点 Star。
 >
-> Linux 安装包见 [Releases](https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/latest)，编译、安装和更新说明见下方 [Linux AppImage](#linux-appimage) 与 [docs/linux-appimage.md](docs/linux-appimage.md)。
+> **为什么换 Electron**：Linux AppImage 最初使用 Tauri + WebKitGTK。在 NVIDIA 专有驱动 + Wayland 的环境下，WebKitGTK 的滚动、输入和弹窗明显卡顿；尝试不透明窗口、显式同步、系统 WebKitGTK、Skia 和 XWayland 后收益有限。同一页面和同一份数据改由 Electron（Chromium）渲染后恢复流畅，因此当前 `main` 分支的 Linux 客户端以 Electron 为主，Tauri 构建保留作为旧版和回退方案。
+>
+> Linux 安装包见 [Releases](https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/latest)，编译、安装和更新说明见下方 [Linux AppImage](#linux-appimage)。Electron 的架构、上游同步和移植说明见 [docs/electron-port.md](docs/electron-port.md)。
 
 > 💡 **提示**：Vercel 体验版使用 `.dev` 域名，受安全策略限制通常只能调用 HTTPS 接口。需要调用内网或本地 HTTP API 时，请使用 GitHub Pages 版本或自行部署。
 
@@ -102,6 +105,27 @@
 
 ---
 
+## 🔀 与上游的差异
+
+本分支不是上游的完整替代，只针对 Linux 和个人使用场景做增量修改。主要差异如下：
+
+| 位置 | 改动 | 原因 |
+|---|---|---|
+| `electron/` | 新增 Electron 客户端外壳：窗口、IPC、存储、HTTP、更新、桌面集成 | WebKitGTK 在 NVIDIA + Wayland 下渲染卡顿，换 Chromium |
+| `electron/preload.cjs` | 注入 `window.isTauri` 和 `__TAURI_INTERNALS__`，把 Tauri API 适配到 Electron IPC | 前端业务代码保持与上游一致 |
+| `electron/storage.cjs` | 用 `node:sqlite` 直接打开原 `data.db`，沿用相同表结构、迁移和图片文件布局 | 已安装客户端的数据可以直接继续使用 |
+| `electron/http.cjs` | 用 Electron 网络栈实现流式请求、取消和代理 | 保留客户端的 CORS 绕过和代理能力 |
+| `electron/update.cjs` | 读取本仓库 `latest.json`，校验 minisign 签名，替换 AppImage 并重启 | 不依赖 Tauri updater，同时兼容旧版 Tauri 客户端升级 |
+| `electron/main.cjs` | 桌面文件、应用图标、深链接、单实例、窗口状态、关闭兜底 | 直接运行 AppImage 时也显示正确图标并支持 `gpt-image-playground://` |
+| `scripts/build-electron-appimage.mjs`、`electron-builder.yml` | Electron AppImage 构建、签名和 `latest.json` | 本仓库的 Linux 发布流程 |
+| `src/main.tsx`、`src/vite-env.d.ts`、`src/index.css` | 不透明窗口标记和样式 | Electron 默认使用不透明窗口，避免整窗透明合成开销 |
+| `src-tauri/` | 保留 Tauri 版代码，并保留 Linux 数据目录、窗口圆角、更新回退等原有改动 | 旧版和回退方案；合并上游时仍可构建 |
+| `README.md`、`RELEASE.md`、`HANDOFF.md`、`docs/` | 个人分支说明、Linux 安装/更新、上游同步和 Electron 移植文档 | 让维护者和其他 Agent 能快速接手 |
+
+上游的 Windows 客户端、网页版部署、Docker 和大部分业务功能仍以上游为准。详细架构和上游合并流程见 [docs/electron-port.md](docs/electron-port.md)。
+
+---
+
 ## 🚀 部署与使用
 
 本仓库主要发布 **Linux AppImage**，安装、更新和从源码编译的说明见下方。Windows 客户端、网页版（Vercel / GitHub Pages / Cloudflare Workers）、Docker 以及本地开发等其它方式，请直接参考上游项目。
@@ -110,7 +134,7 @@
 <details open>
 <summary><strong>🐧 Linux AppImage（本仓库）</strong></summary>
 
-本仓库的 Linux 版本以 AppImage 形式发布，内置应用内更新。
+本仓库的 Linux 版本以 AppImage 形式发布，内置应用内更新。从 v0.9.13 起，客户端使用 Electron + Chromium 构建；v0.9.12 及更早的已发布 AppImage 仍是 Tauri + WebKitGTK 版本，具体以对应 Release 说明为准。
 
 **安装**
 
@@ -126,7 +150,8 @@
 
 - 运行 AppImage 需要 FUSE：Arch 系安装 `fuse2`，Debian/Ubuntu 安装 `libfuse2`。无法挂载时可临时用 `--appimage-extract-and-run` 启动，但应用内更新应以正常 AppImage 方式运行。
 - 数据默认保存在 `$XDG_DATA_HOME/gpt-image-playground`（通常是 `~/.local/share/gpt-image-playground`），替换 AppImage 不会影响数据。
-- 客户端窗口使用 12px 圆角，非最大化时四角透明。Linux 默认在「设置 → 外观配置 → 效果」中开启「减少透明效果」，关闭毛玻璃模糊以降低 NVIDIA 等显卡的 GPU 占用；需要毛玻璃效果时可以在该处关闭。
+- Electron 客户端直接复用 Tauri 版的数据目录和 `data.db`，升级后任务、图片、设置和缩略图仍在，不需要手动导入；也不会自动删除旧数据。
+- Electron 客户端默认使用不透明窗口，避免 NVIDIA + Wayland 下整窗透明合成带来的额外开销；Tauri 旧版仍保留 12px 圆角和非最大化时的四角透明。Linux 默认在「设置 → 外观配置 → 效果」中开启「减少透明效果」，关闭毛玻璃模糊；需要毛玻璃效果时可以在该处关闭。
 
 **应用内更新**
 
@@ -136,24 +161,93 @@
 
 **从源码编译**
 
-需要 Node.js、Rust、WebKitGTK 4.1 与 Tauri 的 Linux 构建依赖。完整步骤、签名密钥和发布说明见 [docs/linux-appimage.md](docs/linux-appimage.md)。
+Electron 构建需要 Node.js；Tauri 旧版构建还需要 Rust、WebKitGTK 4.1 和 Tauri 的 Linux 依赖。签名密钥和发布说明见 [docs/linux-appimage.md](docs/linux-appimage.md)。
+
+**Electron（当前 `main`）**
 
 ```bash
 npm ci
+npm run electron:dev      # 开发模式
+npm run electron:build    # 构建 AppImage
+```
 
-# 首次构建时生成更新签名密钥，并把公钥放进仓库
-npx tauri signer generate -w ~/.tauri/gpt-image-playground.key
-cp ~/.tauri/gpt-image-playground.key.pub src-tauri/updater.pubkey
+生成带签名的更新包：
 
-export GIP_RELEASE_REPO=你的用户名/gpt_image_playground
+```bash
+export GIP_RELEASE_REPO=YazamaAnyu/gpt-image-playground-linux
+export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(cat "$HOME/.tauri/gpt-image-playground.password")"
+npm run electron:release
+```
+
+产物：
+
+```text
+dist-electron/GPT.Image.Playground_<版本>_amd64.AppImage
+dist-release-electron/
+  GPT.Image.Playground_<版本>_amd64.AppImage
+  GPT.Image.Playground_<版本>_amd64.AppImage.sig
+  latest.json
+```
+
+**Tauri 旧版（回退）**
+
+```bash
+npm ci
+export GIP_RELEASE_REPO=YazamaAnyu/gpt-image-playground-linux
 export TAURI_SIGNING_PRIVATE_KEY="$HOME/.tauri/gpt-image-playground.key"
-export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="密钥密码"
+export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(cat "$HOME/.tauri/gpt-image-playground.password")"
 npm run tauri:build:linux
 ```
 
-产物位于 `src-tauri/target/release/bundle/appimage/`，同时生成 `dist-release/latest.json`。推送 `v*` 标签会触发 `Build Linux AppImage` 工作流，自动构建、签名并发布。
+产物位于 `src-tauri/target/release/bundle/appimage/`，同时生成 `dist-release/latest.json`。Tauri 的完整构建、密钥和排错说明见 [docs/linux-appimage.md](docs/linux-appimage.md)。
 
 </details>
+
+## 🔁 同步上游更新
+
+本仓库有两个远端：
+
+```text
+origin    git@github.com:YazamaAnyu/gpt-image-playground-linux.git   # 本仓库
+upstream  https://github.com/CookSleep/gpt_image_playground.git      # 原作者仓库
+```
+
+上游发布新版本后，在 `main` 上合并：
+
+```bash
+git switch main
+git pull --ff-only origin main
+git fetch upstream main
+git log --oneline HEAD..upstream/main     # 确认上游有哪些新提交
+git merge upstream/main
+```
+
+`git fetch` **只取 upstream 的 main，不要加 `--tags`**。fork 和上游使用相同的 `vX.Y.Z` 标签名，但指向不同提交；拉取上游标签会和本仓库已发布的标签冲突。也不要执行 `git push --tags`。
+
+合并时通常在这些位置冲突，保留本分支的 Linux/Electron 改动：
+
+| 文件 | 要保留的内容 |
+|---|---|
+| `package.json` | Electron 脚本、`main`、`desktopName`、Electron 依赖；上游新增脚本和依赖要合并 |
+| `package-lock.json` | 不手改，冲突后重新 `npm install` |
+| `src/main.tsx`、`src/vite-env.d.ts`、`src/index.css` | 不透明窗口标记和样式 |
+| `src-tauri/` | Linux 数据目录、窗口圆角/不透明窗口、更新回退等原有改动 |
+| `electron/` | Electron 外壳；上游新增 Tauri 命令/迁移时要手动补 |
+| `.github/workflows/` | 保留本仓库的发布工作流；不要带回上游的 Windows 工作流 |
+| `README.md`、`RELEASE.md`、`HANDOFF.md`、`docs/` | 保留个人分支、Linux 和 Electron 说明 |
+
+解决冲突后至少运行：
+
+```bash
+npm ci
+npm run build
+npm test
+npm run electron:dev
+```
+
+Electron 冒烟检查：原有任务和图片能加载、HTTPS 请求正常、保存对话框可用、窗口能正常关闭、深链接事件能收到、任务栏图标正常。
+
+更完整的合并和移植清单见 [docs/electron-port.md](docs/electron-port.md)。
 
 ### 其他平台与部署方式
 
@@ -521,9 +615,22 @@ https://cooksleep.github.io/gpt_image_playground?provider=new-api&apiUrl={addres
   <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&logo=vite&logoColor=FFD62E" alt="Vite" /></a>
   <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS_3-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS 3" /></a>
   <a href="https://zustand.docs.pmnd.rs/"><img src="https://img.shields.io/badge/Zustand-764ABC?style=for-the-badge&logo=react&logoColor=white" alt="Zustand" /></a>
+  <a href="https://www.electronjs.org/"><img src="https://img.shields.io/badge/Electron-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" /></a>
   <br>
   <br>
 </div>
+
+Linux 客户端使用 Electron（Chromium）渲染，打包为 AppImage；Tauri + WebKitGTK 版本保留在 `src-tauri/`，作为旧版和回退方案。
+
+## 📚 相关文档
+
+| 文档 | 用途 |
+|---|---|
+| [HANDOFF.md](HANDOFF.md) | 当前版本、环境、密钥位置、发布流程和禁止事项 |
+| [docs/electron-port.md](docs/electron-port.md) | Electron 架构、上游同步、命令/迁移移植和排错 |
+| [docs/linux-appimage.md](docs/linux-appimage.md) | Tauri 旧版的构建、签名、发布和排错 |
+| [docs/custom-provider-llm-prompt.md](docs/custom-provider-llm-prompt.md) | 让 AI 生成自定义供应商配置的提示词 |
+| [AGENTS.md](AGENTS.md) | 代码风格、架构约束和发布检查清单 |
 
 ## 🔤 字体许可
 
@@ -546,12 +653,16 @@ https://cooksleep.github.io/gpt_image_playground?provider=new-api&apiUrl={addres
 | 系统 | CachyOS Linux（Arch 系） |
 | 桌面 | KDE Plasma 6.8.4，Wayland |
 | 显卡 | NVIDIA GeForce RTX 3060 Laptop GPU，驱动 620.85.02 |
-| 显示 | 2560×1600，缩放 125% |
+| 显示 | 2560×1600，165Hz，缩放 125% |
 | 安装方式 | AppImage，FUSE 2 |
 | 数据目录 | `~/.local/share/gpt-image-playground` |
-| 更新测试 | v0.9.11 → v0.9.12，应用内下载并原地替换 |
+| Electron | 45.7.0 |
+| electron-builder | 26.18.0 |
+| Node.js | v26.15.0 |
+| 测试 | 122 个测试文件 / 2512 项通过 |
+| 更新测试 | v0.9.11 → v0.9.12（Tauri）；v0.9.12 → v0.9.13（Electron）的本地签名、替换和延迟重启流程已验证 |
 
-> 应用内更新需要 AppImage 位于可写目录，并发布高于当前版本的 `v*` 标签。
+> 应用内更新需要 AppImage 位于可写目录，并发布高于当前版本的 `v*` 标签。Electron 客户端直接复用原 `data.db`，替换 AppImage 不会影响任务和图片。
 
 ## 📄 许可证 & 致谢
 

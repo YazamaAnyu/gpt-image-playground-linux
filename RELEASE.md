@@ -1,28 +1,22 @@
-## v0.9.12（2026-12-13）
+## v0.9.13（2026-12-13）
 
-本分支基于上游 v0.9.11，主要补充 Linux AppImage 与应用内更新；上游 v0.9.11 的更新内容保留在下方。
-
-### 新增
-
-- 新增 Linux AppImage 构建与应用内更新，支持从本仓库的 Release 检查、下载并原地替换 AppImage。
-  - 提供 `npm run tauri:build:linux` 本地构建命令，以及推送 `v*` 标签自动构建、签名和发布的工作流。
-  - 关于页新增「关于本分支」，标注上游作者、AppImage 编译者与本分支仓库。
-- 新增「设置 → 外观配置 → 效果 → 减少透明效果」选项，Linux 默认开启。
-  - 关闭全站毛玻璃模糊并提高表面不透明度，降低 NVIDIA 等显卡上的 GPU 占用。
-  - 需要毛玻璃外观时可以随时关闭该选项。
+本版本把 Linux 客户端从 Tauri + WebKitGTK 迁移到 Electron + Chromium，解决 NVIDIA + Wayland 下滚动、输入和弹窗明显卡顿的问题。界面、功能和本地数据保持不变，Tauri 版代码保留作为旧版和回退方案。
 
 ### 变更
 
-- 仓库更名为 `gpt-image-playground-linux`，更新源、README 和关于页中的本分支链接同步调整。
-- 客户端窗口改为 12px 圆角，非最大化时四角透明，与界面内部的圆角设计保持一致。
-- Linux 数据目录改为 `$XDG_DATA_HOME/gpt-image-playground`，避免 AppImage 的只读挂载目录导致数据无法写入。
-- README 调整为个人使用分支说明，保留 Linux 安装、编译和更新文档，其他平台与部署方式引导至上游。
+- Linux 客户端改用 Electron + Chromium 构建 AppImage。
+  - 原数据目录、`data.db`、图片、缩略图和设置直接复用，升级后无需导入。
+  - 保留应用内更新，继续使用 `latest.json` 和 minisign 签名，旧版 Tauri 客户端可以升级到本版本。
+  - 重新实现保存对话框、下载目录迁移、网络代理、深链接、桌面图标和窗口状态。
+- Electron 客户端默认使用不透明窗口，避免 NVIDIA + Wayland 下整窗透明合成带来的额外开销。
+- README 和 `docs/electron-port.md` 补充 Electron 架构、上游合并和移植说明。
 
 ### 修复
 
-- 修复客户端圆角容器导致页面无法滚动、右侧滚动条消失和 Agent「跳到最下方」失效的问题。
-- 移除画廊卡片上常驻的 `will-change`，减少大量图片卡片的 GPU 图层占用。
-- GitHub API 限流时自动回退到 `latest.json` 检查更新，避免因每小时 60 次的 API 限制无法检查新版本。
+- 修复 NVIDIA + Wayland 下客户端滚动、输入、弹窗明显卡顿的问题。
+- 修复直接运行 AppImage 时任务栏和应用启动器显示 Wayland 默认图标的问题。
+- 修复深链接未注册为系统处理器、运行中的实例无法接收链接的问题。
+- 修复更改默认保存目录后旧文件不会迁移的问题。
 
 ## v0.9.11（2026-12-09）
 

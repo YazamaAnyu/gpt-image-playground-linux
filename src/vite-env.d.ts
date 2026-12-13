@@ -24,3 +24,7 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+interface Window {
+  __GIP_OPAQUE_WINDOW?: boolean
+}

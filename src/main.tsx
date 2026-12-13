@@ -24,6 +24,7 @@ if (CSS.supports('selector(::-webkit-scrollbar)')) {
 }
 
 document.documentElement.dataset.reducedTransparency = isLinux ? 'true' : 'false'
+if (window.__GIP_OPAQUE_WINDOW) document.documentElement.dataset.opaqueWindow = ''
 
 if (isTauri) {
   // 客户端统一使用内部滚动容器：窗口本身不滚动，顶栏和标题栏才能盖住滚动条所在的一列

@@ -3,6 +3,8 @@ mod close_watch;
 mod data_dir;
 mod diagnostics;
 mod files;
+#[cfg(target_os = "linux")]
+pub mod linux_graphics;
 mod fs_util;
 mod http;
 mod migrate;
@@ -191,8 +193,13 @@ pub fn run() {
             } else {
                 tauri::window::Color(249, 250, 251, 255)
             };
+            #[cfg(target_os = "linux")]
+            let opaque_window = linux_graphics::opaque_window();
+            #[cfg(not(target_os = "linux"))]
+            let opaque_window = false;
+            let transparent = app.config().app.windows[0].transparent && !opaque_window;
             // 透明窗口不能再画不透明底色，否则 body 圆角外侧会变成黑/白直角
-            let bg = if app.config().app.windows[0].transparent {
+            let bg = if transparent {
                 tauri::window::Color(bg.0, bg.1, bg.2, 0)
             } else {
                 bg
@@ -204,7 +211,17 @@ pub fn run() {
                 &app.config().app.windows[0],
             )?
             .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
+            .transparent(transparent)
             .background_color(bg);
+            // 不透明窗口通过 CSS 去掉整窗透明合成与圆角裁切，属性需在页面脚本执行前写入；
+            // documentElement 可能尚未创建，同时写入 window 供前端启动时补设
+            let builder = if opaque_window {
+                builder.initialization_script(
+                    "window.__GIP_OPAQUE_WINDOW = true; if (document.documentElement) document.documentElement.dataset.opaqueWindow = '';",
+                )
+            } else {
+                builder
+            };
             match webview_dir {
                 Some(dir) => builder.data_directory(dir).build()?,
                 None => builder.build()?,

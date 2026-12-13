@@ -1,0 +1,30 @@
+appId: com.cooksleep.gpt-image-playground
+productName: GPT Image Playground
+copyright: Copyright © CookSleep
+directories:
+  output: dist-electron
+  buildResources: build
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+  - '!**/*.map'
+asarUnpack:
+  - node_modules/@kaito-tokyo/**
+extraResources:
+  - from: skills
+    to: skills
+  - from: src-tauri/updater.pubkey
+    to: updater.pubkey
+  - from: src-tauri/icons/icon.png
+    to: icon.png
+linux:
+  target:
+    - AppImage
+  icon: src-tauri/icons/icon.png
+  category: Graphics
+  executableName: gpt-image-playground
+  syncDesktopName: true
+  artifactName: GPT.Image.Playground_${version}_amd64.AppImage
+  synopsis: GPT Image Playground
+  description: 图片生成与编辑工具，支持多供应商、Agent 和本地画廊。

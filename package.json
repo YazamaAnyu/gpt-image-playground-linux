@@ -1,8 +1,13 @@
 {
   "name": "gpt-image-playground",
   "private": true,
-  "version": "0.9.12",
+  "version": "0.9.13",
+  "description": "GPT Image Playground",
+  "author": "CookSleep",
+  "license": "MIT",
+  "desktopName": "gpt-image-playground",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "mock:api": "node scripts/mock-image-api.mjs",
@@ -11,6 +16,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "electron:dev": "electron .",
+    "electron:build": "npm run build && electron-builder --linux AppImage",
+    "electron:release": "node scripts/build-electron-appimage.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "tauri:build:linux": "node scripts/build-linux-appimage.mjs",
@@ -19,6 +27,7 @@
   },
   "dependencies": {
     "@fal-ai/client": "^1.10.0",
+    "@kaito-tokyo/minisign-verify": "^0.1.4",
     "@streamdown/math": "^1.0.2",
     "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-clipboard-manager": "^2.4.1",
@@ -46,6 +55,8 @@
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
     "autoprefixer": "^10.4.21",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
@@ -55,6 +66,8 @@
     "wrangler": "^4.96.0"
   },
   "allowScripts": {
+    "electron@45.7.0": true,
+    "electron-winstaller@5.4.0": true,
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true,
     "workerd@1.20261127.1": true,

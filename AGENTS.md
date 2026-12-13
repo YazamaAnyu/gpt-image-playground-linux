@@ -1,12 +1,17 @@
 # Agent Instructions for gpt-image-playground
 
+> 新会话请先阅读根目录的 `HANDOFF.md`：其中包含当前版本、发布流程、OpenCode 自定义 provider、密钥文件位置和禁止事项。
+
 本文件定义 AI 编码助手在此仓库中应遵循的工作方式。
 
 ## 项目概况
 
 - React 19 + Vite + TypeScript 前端应用，使用 Zustand 状态管理、Tailwind CSS 样式。
 - 源码在 `src/`，构建产物由 Vite 生成，不要手动编辑 `dist/`。
+- Linux 客户端外壳在 `electron/`（Electron + Chromium）；Tauri + WebKitGTK 代码保留在 `src-tauri/`，作为旧版和回退方案。
 - 包管理器为 npm（有 `package-lock.json`），不要使用 yarn 或 pnpm。
+
+> 上游同步、Electron 命令/迁移移植和冲突清单见 `docs/electron-port.md`。
 
 ## 常用命令
 

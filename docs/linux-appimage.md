@@ -1,6 +1,8 @@
 # Linux AppImage 构建与应用内更新
 
-本文说明如何从本仓库构建带应用内更新的 Linux AppImage。更新沿用客户端已有的实现（`src-tauri/src/update.rs` + `tauri-plugin-updater`），不同之处只在发布渠道：官方的 `latest.json` 只有 Windows 包，且签名私钥属于原作者，因此自行构建的 AppImage 必须使用自己的仓库、密钥和更新源。
+> 当前 `main` 分支的 Linux 客户端默认使用 Electron 构建，Electron 的构建、签名、上游同步和移植说明见 [electron-port.md](./electron-port.md)。本文保留 Tauri（WebKitGTK）构建方式，作为旧版和回退方案。
+
+本文说明如何从本仓库构建带应用内更新的 Tauri Linux AppImage。更新沿用客户端已有的实现（`src-tauri/src/update.rs` + `tauri-plugin-updater`），不同之处只在发布渠道：官方的 `latest.json` 只有 Windows 包，且签名私钥属于原作者，因此自行构建的 AppImage 必须使用自己的仓库、密钥和更新源。
 
 ## 原理
 
