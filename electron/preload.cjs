@@ -63,6 +63,11 @@ contextBridge.exposeInMainWorld('__TAURI_INTERNALS__', {
   },
 })
 
+// 事件插件在页面侧缓存的监听表；缺了它时取消监听会抛错，也不影响事件本身
+contextBridge.exposeInMainWorld('__TAURI_EVENT_PLUGIN_INTERNALS__', {
+  unregisterListener() {},
+})
+
 // 无边框窗口的拖动区；标题栏按钮在拖动区之外，不受影响
 window.addEventListener('DOMContentLoaded', () => {
   const style = document.createElement('style')

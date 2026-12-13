@@ -43,9 +43,9 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前版本 | `0.9.14` |
-| 最新提交 | `4dd7a35 fix: 修复 Electron CSP 拦截在线字体并发布 v0.9.14` |
-| 标签 | `v0.9.14` 指向 `4dd7a35` |
+| 当前版本 | `0.10.0`（上游 v0.10.0 同步） |
+| 最新提交 | `4a70e32 merge upstream v0.10.0` |
+| 标签 | 最新发布为 `v0.9.14`；v0.10.0 尚未打标签 |
 | 分支 | `main`，与 `origin/main` 同步 |
 | 工作区 | 除本地交接文档 `HANDOFF.md` 外干净 |
 | 已安装 AppImage | `~/Applications/GPT-Image-Playground.AppImage`，v0.9.14 Electron 版 |
@@ -164,7 +164,7 @@ Go 到项目根目录后，优先读：
 - 保留上游 MIT 和 LINUX DO 致谢
 - 部署与使用只保留 Linux 详细说明，其他平台引导上游
 - README 包含测试环境
-- `RELEASE.md` 顶部是 v0.9.14，并**保留**上游 v0.9.11 的完整日志（用户明确要求）
+- `RELEASE.md` 顶部是 v0.10.1，采用上游的双语格式；合并上游后不再保留旧版本日志
 
 ### 4.7 Electron 客户端（main 分支，尚未发布）
 

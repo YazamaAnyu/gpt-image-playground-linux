@@ -120,6 +120,7 @@ $XDG_DATA_HOME/gpt-image-playground       # 通常是 ~/.local/share/gpt-image-p
 | 代理 | `proxy_get`、`proxy_set` |
 | 更新 | `update_ready`、`update_download`、`update_install` |
 | 其他 | `close_ack`、`log_set_enabled`、`log_open_dir`、`skill_info`、`skill_install`、`skill_remove`、`skill_open_dir` |
+| 语言 | `set_language` |
 | CLI | `cli_ready`、`cli_progress`、`cli_respond`（Linux 上为空实现；Windows 命名管道 CLI 尚未移植） |
 
 Tauri 插件对应关系：
@@ -319,6 +320,8 @@ dist-release-electron/latest.json
 | 改 HTTP 错误文案/取消语义 | 同步 `http.cjs` |
 | 改更新清单/签名 | 同步 `update.cjs` 和构建脚本 |
 | 改窗口/深链接/桌面集成 | 同步 `main.cjs` 和 `preload.cjs` |
+| 新增界面文案或语言 | 同步 `src/locales/*`；新增 Rust 侧提示时在 `electron/main.cjs` 的 `MAIN_MESSAGES` 补中英文 |
+| 调整随附 Skill 路径或语言版本 | 同步 `skillsDir()` 和 `electron-builder.yml` 的 `extraResources` |
 | 新增 Windows 专用能力 | Linux Electron 可以不实现，但要确认前端不会误调用 |
 
 ---
@@ -335,7 +338,11 @@ dist-release-electron/latest.json
 
 ---
 
-## 7. 排错
+## 7. 已合并的上游版本
+
+- v0.10.0：新增 i18n（`set_language`、中英文 Skill）和画廊跨任务切换。Electron 侧补了语言状态、`set_language`、`skillsDir(language)`、主进程中英文提示和语言缓存 `<配置目录>/gpt-image-playground/language`。
+
+## 8. 排错
 
 ### 窗口白屏
 
