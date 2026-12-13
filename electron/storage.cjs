@@ -73,7 +73,11 @@ function encodeFile(found) {
 }
 
 class Storage {
-  constructor(root) {
+  /** badVersion / newerVersion 由主进程按界面语言提供 */
+  constructor(root, { badVersion, newerVersion, badJson } = {}) {
+    this.badVersion = badVersion
+    this.newerVersion = newerVersion
+    this.badJson = badJson
     this.root = root
     for (const dir of ['images', 'thumbnails', 'tmp']) fs.mkdirSync(path.join(root, dir), { recursive: true })
     fs.writeFileSync(path.join(root, 'tmp', '.write-test'), 'ok')
@@ -99,8 +103,8 @@ class Storage {
     this.db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
     const row = this.db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()
     const version = row ? Number(row.value) : 0
-    if (!Number.isInteger(version) || version < 0) throw storageError('unavailable', `数据库版本信息已损坏（${row?.value}）`)
-    if (version > MIGRATIONS.length) throw storageError('unavailable', `数据库版本（${version}）高于当前客户端支持的版本（${MIGRATIONS.length}），请升级客户端`)
+    if (!Number.isInteger(version) || version < 0) throw storageError('unavailable', this.badVersion?.(row?.value ?? '') ?? `Invalid schema version (${row?.value})`)
+    if (version > MIGRATIONS.length) throw storageError('unavailable', this.newerVersion?.(version, MIGRATIONS.length) ?? `Database version (${version}) is newer than this app supports (${MIGRATIONS.length})`)
     for (let i = version; i < MIGRATIONS.length; i++) {
       this.db.exec(MIGRATIONS[i])
       this.setMeta('schema_version', String(i + 1))
@@ -295,7 +299,7 @@ class Storage {
 
   updateImageDimensions(id, width, height) {
     if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
-      throw storageError('invalid_argument', '图片尺寸无效')
+      throw storageError('invalid_argument', 'Invalid image size')
     }
     let updated = false
     this.transaction(() => {

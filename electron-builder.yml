@@ -12,7 +12,7 @@ files:
 asarUnpack:
   - node_modules/@kaito-tokyo/**
 extraResources:
-  - from: skills
+  - from: src-tauri/resources/skills
     to: skills
   - from: src-tauri/updater.pubkey
     to: updater.pubkey

@@ -4,19 +4,19 @@ const { net, session } = require('electron')
 
 const requests = new Map()
 
-function errorText(err) {
+function errorText(err, t) {
   const code = String(err?.code || '')
   const message = String(err?.message || err || '')
-  if (code === 'ERR_CONNECTION_REFUSED') return '连接被拒绝，请检查 API 地址和端口是否正确、服务是否已启动'
-  if (code === 'ERR_NAME_NOT_RESOLVED') return '无法解析域名，请检查 API 地址是否正确'
-  if (code === 'ERR_TIMED_OUT') return '连接超时，服务器长时间没有响应'
-  if (code === 'ERR_CONNECTION_RESET' || code === 'ERR_CONNECTION_CLOSED') return '连接被服务器重置'
-  if (code === 'ERR_PROXY_CONNECTION_FAILED') return '无法连接代理服务器，请检查代理地址和端口是否正确、代理软件是否已启动'
-  if (code === 'ERR_PROXY_AUTH_UNSUPPORTED' || /proxy.*auth/i.test(message)) return '代理服务器要求身份验证，请检查代理地址中的用户名和密码'
-  if (/CERT_|certificate|handshake/i.test(`${code} ${message}`)) return 'TLS 握手失败，请检查服务器证书'
-  if (/ERR_TOO_MANY_REDIRECTS/i.test(code)) return '重定向次数过多'
-  if (message === 'canceled' || code === 'ERR_ABORTED') return '请求已停止'
-  return `无法连接到服务器。${message}`
+  if (code === 'ERR_CONNECTION_REFUSED') return t('connectionRefused')
+  if (code === 'ERR_NAME_NOT_RESOLVED') return t('dnsFailed')
+  if (code === 'ERR_TIMED_OUT') return t('timedOut')
+  if (code === 'ERR_CONNECTION_RESET' || code === 'ERR_CONNECTION_CLOSED') return t('connectionReset')
+  if (code === 'ERR_PROXY_CONNECTION_FAILED') return t('proxyFailed')
+  if (code === 'ERR_PROXY_AUTH_UNSUPPORTED' || /proxy.*auth/i.test(message)) return t('proxyAuth')
+  if (/CERT_|certificate|handshake/i.test(`${code} ${message}`)) return t('tlsFailed')
+  if (/ERR_TOO_MANY_REDIRECTS/i.test(code)) return t('tooManyRedirects')
+  if (message === 'canceled' || code === 'ERR_ABORTED') return t('requestCanceled')
+  return t('connectFailed', { detail: message })
 }
 
 function headerPairs(headers) {
@@ -28,17 +28,17 @@ function headerPairs(headers) {
   return out
 }
 
-function send(meta, body) {
+function send(meta, body, t = (key) => key) {
   return new Promise((resolve, reject) => {
     let url
     try {
       url = new URL(meta.url)
     } catch {
-      reject(`请求地址不合法：${meta.url}`)
+      reject(t('invalidRequestUrl', { url: meta.url }))
       return
     }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-      reject(`不支持的请求地址：${url}`)
+      reject(t('unsupportedRequestUrl', { url }))
       return
     }
     const request = net.request({
@@ -80,7 +80,7 @@ function send(meta, body) {
         settleWaiter('end')
       })
       response.on('error', (err) => {
-        state.error = errorText(err)
+        state.error = errorText(err, t)
         settleWaiter('error', state.error)
       })
       const headers = headerPairs(response.headers)
@@ -93,10 +93,10 @@ function send(meta, body) {
     })
     request.on('error', (err) => {
       requests.delete(meta.id)
-      reject(errorText(err))
+      reject(errorText(err, t))
     })
     request.on('abort', () => {
-      state.error = '请求已停止'
+      state.error = t('requestCanceled')
       settleWaiter('error', state.error)
     })
 
@@ -105,7 +105,7 @@ function send(meta, body) {
       request.end()
     } catch (err) {
       requests.delete(meta.id)
-      reject(errorText(err))
+      reject(errorText(err, t))
     }
   })
 }
@@ -127,7 +127,7 @@ async function read(id) {
   })
 }
 
-function cancel(id) {
+function cancel(id, t = (key) => key) {
   const state = requests.get(id)
   if (!state) return
   state.canceled = true
@@ -135,7 +135,7 @@ function cancel(id) {
   if (state.waiter) {
     const waiter = state.waiter
     state.waiter = null
-    waiter.reject('请求已停止')
+    waiter.reject(t('requestCanceled'))
   }
   try {
     state.request.abort()

@@ -10,9 +10,11 @@
 [![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
+简体中文 | [English](README.en.md)
+
 **支持 GPT Image、Gemini（Nano Banana）、Grok 和 Seedream 的图片生成与编辑工具**
 
-上游项目提供 Web UI 和 Windows 客户端；本仓库提供 Linux AppImage。`main` 分支的 Linux 客户端外壳已从 Tauri（WebKitGTK）迁移到 **Electron（Chromium）**，以解决 NVIDIA + Wayland 下 WebKitGTK 的滚动和输入卡顿；功能、界面和本地数据格式保持不变。<br>
+上游项目提供 Web UI 和 Windows 客户端；本仓库提供 Linux AppImage。`main` 分支的 Linux 客户端外壳已从 Tauri（WebKitGTK）迁移到 **Electron（Chromium）**，以解决 NVIDIA + Wayland 下 WebKitGTK 的滚动和输入卡顿；功能、界面、双语和本地数据格式与上游一致。<br>
 支持 OpenAI 兼容、Google、xAI、字节跳动、New API、sub2api 和 fal.ai 接口，也可通过自定义供应商配置接入非标准 API。<br>
 支持文本生图、参考图编辑、画板标注、遮罩编辑与 Agent 多轮对话，图片和历史记录保存在本地。
 
@@ -22,24 +24,25 @@
 &nbsp;&nbsp;&nbsp;
 [![GitHub Pages 在线体验](https://img.shields.io/badge/GitHub%20Pages-%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-222222?style=for-the-badge&logo=github&logoColor=white)](https://cooksleep.github.io/gpt_image_playground)
 
-<br>
-<sub>以上为上游项目提供的在线演示；本仓库主要发布 Linux AppImage。</sub>
-
 </div>
 
 <br>
+
+<br>
+<sub>以上为上游项目提供的在线演示；本仓库主要发布 Linux AppImage。</sub>
+
+> 💡 **提示**：Vercel 体验版使用 `.dev` 域名，受安全策略限制通常只能调用 HTTPS 接口。需要调用内网或本地 HTTP API 时，请使用 GitHub Pages 版本或自行部署。
 
 > **个人使用分支**：本仓库是 [YazamaAnyu](https://github.com/YazamaAnyu) 的个人使用版本，在 DeepSeek 协助下编译维护，主要面向 Linux 桌面，提供 AppImage 安装包与应用内更新。
 >
 > **关于上游**：本分支基于 [CookSleep/gpt_image_playground](https://github.com/CookSleep/gpt_image_playground)（MIT License）修改，原始版权归 CookSleep 所有，不是官方发布渠道。功能说明、接口文档、Windows 客户端和其他部署方式以上游仓库为准；如果这个项目对你有帮助，欢迎给上游仓库点 Star。
 >
-> **为什么换 Electron**：Linux AppImage 最初使用 Tauri + WebKitGTK。在 NVIDIA 专有驱动 + Wayland 的环境下，WebKitGTK 的滚动、输入和弹窗明显卡顿；尝试不透明窗口、显式同步、系统 WebKitGTK、Skia 和 XWayland 后收益有限。同一页面和同一份数据改由 Electron（Chromium）渲染后恢复流畅，因此当前 `main` 分支的 Linux 客户端以 Electron 为主，Tauri 构建保留作为旧版和回退方案。
+> **为什么换 Electron**：Linux AppImage 最初使用 Tauri + WebKitGTK。在 NVIDIA 专有驱动 + Wayland 的环境下，WebKitGTK 的滚动、输入和弹窗明显卡顿；尝试不透明窗口、显式同步、系统 WebKitGTK、Skia 和 XWayland 后收益有限。同一页面和同一份数据改由 Electron（Chromium）渲染后恢复流畅，因此 Linux 客户端以 Electron 为主，Tauri 构建保留作为旧版和回退方案。
 >
 > Linux 安装包见 [Releases](https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/latest)，编译、安装和更新说明见下方 [Linux AppImage](#linux-appimage)。Electron 的架构、上游同步和移植说明见 [docs/electron-port.md](docs/electron-port.md)。
 
-> 💡 **提示**：Vercel 体验版使用 `.dev` 域名，受安全策略限制通常只能调用 HTTPS 接口。需要调用内网或本地 HTTP API 时，请使用 GitHub Pages 版本或自行部署。
-
 ---
+
 
 ## 📸 界面预览
 
@@ -101,7 +104,7 @@
 - **参数与结果清晰可见**：灵活选择比例、分辨率档位或自定义宽高，查看真实图片尺寸、耗时和改写后的提示词，高亮对比请求与结果的差异。
 - **本地画廊与收藏**：记录和图片保存在本地，支持搜索筛选、多收藏夹、批量下载与备份，也可单独删除任务中的图片或失败记录。
 - **多设备增量云同步**：通过[云同步](#cloud-sync)接入 S3 兼容存储或 WebDAV，按内容去重增量同步历史图片、任务、收藏夹、Agent 对话及可选配置。
-- **桌面与移动端都顺手**：支持粘贴、拖拽、框选和移动端侧滑多选，提供主题、字体与操作习惯设置；Linux AppImage 还支持应用内更新。
+- **桌面与移动端都顺手**：支持粘贴、拖拽、框选和移动端侧滑多选，提供中英文界面（跟随浏览器或系统语言自动切换，可在「设置 → 外观配置」中手动切换）、主题、字体与操作习惯设置；Windows 客户端还支持应用内更新和本机 AI 工具调用。
 
 ---
 
@@ -111,97 +114,18 @@
 
 | 位置 | 改动 | 原因 |
 |---|---|---|
-| `electron/` | 新增 Electron 客户端外壳：窗口、IPC、存储、HTTP、更新、桌面集成 | WebKitGTK 在 NVIDIA + Wayland 下渲染卡顿，换 Chromium |
+| `electron/` | 新增 Electron 客户端外壳：窗口、IPC、存储、HTTP、更新、桌面集成、语言同步 | WebKitGTK 在 NVIDIA + Wayland 下渲染卡顿，换 Chromium |
 | `electron/preload.cjs` | 注入 `window.isTauri` 和 `__TAURI_INTERNALS__`，把 Tauri API 适配到 Electron IPC | 前端业务代码保持与上游一致 |
 | `electron/storage.cjs` | 用 `node:sqlite` 直接打开原 `data.db`，沿用相同表结构、迁移和图片文件布局 | 已安装客户端的数据可以直接继续使用 |
 | `electron/http.cjs` | 用 Electron 网络栈实现流式请求、取消和代理 | 保留客户端的 CORS 绕过和代理能力 |
 | `electron/update.cjs` | 读取本仓库 `latest.json`，校验 minisign 签名，替换 AppImage 并重启 | 不依赖 Tauri updater，同时兼容旧版 Tauri 客户端升级 |
-| `electron/main.cjs` | 桌面文件、应用图标、深链接、单实例、窗口状态、关闭兜底 | 直接运行 AppImage 时也显示正确图标并支持 `gpt-image-playground://` |
+| `electron/main.cjs` | 桌面文件、应用图标、深链接、单实例、窗口状态、关闭兜底、`set_language`、中英文 Skill | 直接运行 AppImage 时也显示正确图标，并跟随界面语言 |
 | `scripts/build-electron-appimage.mjs`、`electron-builder.yml` | Electron AppImage 构建、签名和 `latest.json` | 本仓库的 Linux 发布流程 |
 | `src/main.tsx`、`src/vite-env.d.ts`、`src/index.css` | 不透明窗口标记和样式 | Electron 默认使用不透明窗口，避免整窗透明合成开销 |
 | `src-tauri/` | 保留 Tauri 版代码，并保留 Linux 数据目录、窗口圆角、更新回退等原有改动 | 旧版和回退方案；合并上游时仍可构建 |
-| `README.md`、`RELEASE.md`、`HANDOFF.md`、`docs/` | 个人分支说明、Linux 安装/更新、上游同步和 Electron 移植文档 | 让维护者和其他 Agent 能快速接手 |
+| `README.md`、`README.en.md`、`RELEASE.md`、`HANDOFF.md`、`docs/` | 个人分支说明、Linux 安装/更新、上游同步和 Electron 移植文档 | 让维护者和其他 Agent 能快速接手 |
 
 上游的 Windows 客户端、网页版部署、Docker 和大部分业务功能仍以上游为准。详细架构和上游合并流程见 [docs/electron-port.md](docs/electron-port.md)。
-
----
-
-## 🚀 部署与使用
-
-本仓库主要发布 **Linux AppImage**，安装、更新和从源码编译的说明见下方。Windows 客户端、网页版（Vercel / GitHub Pages / Cloudflare Workers）、Docker 以及本地开发等其它方式，请直接参考上游项目。
-
-<a id="linux-appimage"></a>
-<details open>
-<summary><strong>🐧 Linux AppImage（本仓库）</strong></summary>
-
-本仓库的 Linux 版本以 AppImage 形式发布，内置应用内更新。从 v0.9.13 起，客户端使用 Electron + Chromium 构建；v0.9.12 及更早的已发布 AppImage 仍是 Tauri + WebKitGTK 版本，具体以对应 Release 说明为准。
-
-**安装**
-
-- 在 [Releases](https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/latest) 下载 `GPT.Image.Playground_<版本>_amd64.AppImage`。
-- 建议放在可写目录（更新需要覆盖自身文件），例如 `~/Applications`：
-
-  ```bash
-  mkdir -p ~/Applications
-  mv GPT.Image.Playground_*.AppImage ~/Applications/
-  chmod +x ~/Applications/GPT.Image.Playground_*.AppImage
-  ~/Applications/GPT.Image.Playground_*.AppImage
-  ```
-
-- 运行 AppImage 需要 FUSE：Arch 系安装 `fuse2`，Debian/Ubuntu 安装 `libfuse2`。无法挂载时可临时用 `--appimage-extract-and-run` 启动，但应用内更新应以正常 AppImage 方式运行。
-- 数据默认保存在 `$XDG_DATA_HOME/gpt-image-playground`（通常是 `~/.local/share/gpt-image-playground`），替换 AppImage 不会影响数据。
-- Electron 客户端直接复用 Tauri 版的数据目录和 `data.db`，升级后任务、图片、设置和缩略图仍在，不需要手动导入；也不会自动删除旧数据。
-- Electron 客户端默认使用不透明窗口，避免 NVIDIA + Wayland 下整窗透明合成带来的额外开销；Tauri 旧版仍保留 12px 圆角和非最大化时的四角透明。Linux 默认在「设置 → 外观配置 → 效果」中开启「减少透明效果」，关闭毛玻璃模糊；需要毛玻璃效果时可以在该处关闭。
-
-**应用内更新**
-
-- 在应用内打开「版本更新」检查、下载并安装；安装会原地替换 AppImage 并重启。
-- 更新源为本仓库的 `latest.json`，只有发布高于当前版本的标签才会提示更新。
-- AppImage 必须位于可写目录；放在 `/opt` 等只读位置会安装失败。
-
-**从源码编译**
-
-Electron 构建需要 Node.js；Tauri 旧版构建还需要 Rust、WebKitGTK 4.1 和 Tauri 的 Linux 依赖。签名密钥和发布说明见 [docs/linux-appimage.md](docs/linux-appimage.md)。
-
-**Electron（当前 `main`）**
-
-```bash
-npm ci
-npm run electron:dev      # 开发模式
-npm run electron:build    # 构建 AppImage
-```
-
-生成带签名的更新包：
-
-```bash
-export GIP_RELEASE_REPO=YazamaAnyu/gpt-image-playground-linux
-export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(cat "$HOME/.tauri/gpt-image-playground.password")"
-npm run electron:release
-```
-
-产物：
-
-```text
-dist-electron/GPT.Image.Playground_<版本>_amd64.AppImage
-dist-release-electron/
-  GPT.Image.Playground_<版本>_amd64.AppImage
-  GPT.Image.Playground_<版本>_amd64.AppImage.sig
-  latest.json
-```
-
-**Tauri 旧版（回退）**
-
-```bash
-npm ci
-export GIP_RELEASE_REPO=YazamaAnyu/gpt-image-playground-linux
-export TAURI_SIGNING_PRIVATE_KEY="$HOME/.tauri/gpt-image-playground.key"
-export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(cat "$HOME/.tauri/gpt-image-playground.password")"
-npm run tauri:build:linux
-```
-
-产物位于 `src-tauri/target/release/bundle/appimage/`，同时生成 `dist-release/latest.json`。Tauri 的完整构建、密钥和排错说明见 [docs/linux-appimage.md](docs/linux-appimage.md)。
-
-</details>
 
 ## 🔁 同步上游更新
 
@@ -233,8 +157,9 @@ git merge upstream/main
 | `src/main.tsx`、`src/vite-env.d.ts`、`src/index.css` | 不透明窗口标记和样式 |
 | `src-tauri/` | Linux 数据目录、窗口圆角/不透明窗口、更新回退等原有改动 |
 | `electron/` | Electron 外壳；上游新增 Tauri 命令/迁移时要手动补 |
-| `.github/workflows/` | 保留本仓库的发布工作流；不要带回上游的 Windows 工作流 |
-| `README.md`、`RELEASE.md`、`HANDOFF.md`、`docs/` | 保留个人分支、Linux 和 Electron 说明 |
+| `src/locales/` | 保留本分支新增的文案键；中英文条目要保持对齐 |
+| `.github/workflows/` | 保留本仓库的 Electron 发布工作流；不要带回上游的 Windows 工作流 |
+| `README.md`、`README.en.md`、`RELEASE.md`、`HANDOFF.md`、`docs/` | 保留个人分支、Linux 和 Electron 说明 |
 
 解决冲突后至少运行：
 
@@ -245,20 +170,266 @@ npm test
 npm run electron:dev
 ```
 
-Electron 冒烟检查：原有任务和图片能加载、HTTPS 请求正常、保存对话框可用、窗口能正常关闭、深链接事件能收到、任务栏图标正常。
+Electron 冒烟检查：原有任务和图片能加载、HTTPS 请求正常、保存对话框可用、窗口能正常关闭、深链接事件能收到、任务栏图标正常、切换界面语言后主进程提示和 Skill 跟随变化。
 
 更完整的合并和移植清单见 [docs/electron-port.md](docs/electron-port.md)。
 
-### 其他平台与部署方式
+---
 
-| 需求 | 参考 |
-|---|---|
-| Windows 桌面客户端 | 上游 [Releases](https://github.com/CookSleep/gpt_image_playground/releases/latest) 与 [客户端说明](https://github.com/CookSleep/gpt_image_playground#desktop-client) |
-| 网页版部署（Vercel / GitHub Pages / Cloudflare Workers） | 上游 [README 部署章节](https://github.com/CookSleep/gpt_image_playground#-部署与使用) |
-| Docker 部署 | 上游 [Docker 部署](https://github.com/CookSleep/gpt_image_playground#docker-deployment) |
-| 本地开发与静态构建 | 上游 [README 部署章节](https://github.com/CookSleep/gpt_image_playground#-部署与使用) |
+## 🚀 部署与使用
 
-> 下文的环境变量、预置配置、自定义供应商、云同步等配置说明来自上游 README；如果与上游不一致，以上游为准。
+本仓库主要发布 **Linux AppImage**；Windows 客户端、网页版（Vercel / GitHub Pages / Cloudflare Workers）、Docker 以及本地开发等其它方式，请直接参考上游项目。
+
+部署时可以通过环境变量 `VITE_DEFAULT_API_URL` 提供**预置配置**：部署端预先加入用户配置列表的 API 配置，格式与用户自建的配置相同，用户打开页面通常只需补充 API Key。
+
+预置配置也可包含自定义供应商，让用户直接使用部署者配置好的非标准 API。
+
+完整写法见 [预置配置](#preset-config)，其余变量见 [环境变量](#env-vars)。
+
+仓库中的 GitHub Actions 工作流分别负责客户端、Vercel、GitHub Pages 和 Docker 镜像，不需要的可在 **Actions** 中选中对应工作流后停用（**Disable workflow**）。
+
+<a id="linux-appimage"></a>
+<details open>
+<summary><strong>🐧 本仓库：Linux AppImage</strong></summary>
+
+Windows 桌面客户端请使用[上游 Releases](https://github.com/CookSleep/gpt_image_playground/releases/latest)。本仓库发布 Linux AppImage，客户端使用 Electron + Chromium 构建，内置应用内更新。
+
+**安装**
+
+- 在 [Releases](https://github.com/YazamaAnyu/gpt-image-playground-linux/releases/latest) 下载 `GPT.Image.Playground_<版本>_amd64.AppImage`，放在可写目录（例如 `~/Applications`）后运行。
+- 运行 AppImage 需要 FUSE：Arch 系安装 `fuse2`，Debian/Ubuntu 安装 `libfuse2`。
+- 数据默认保存在 `$XDG_DATA_HOME/gpt-image-playground`（通常是 `~/.local/share/gpt-image-playground`），与上游客户端的数据格式一致，替换 AppImage 不会影响数据。
+
+**应用内更新**
+
+- 在应用内打开「版本更新」检查、下载并安装；安装会原地替换 AppImage 并重启。
+- 更新源为本仓库的 `latest.json`，AppImage 必须位于可写目录。
+
+**从源码编译**
+
+```bash
+npm ci
+npm run electron:dev      # 开发模式
+npm run electron:build    # 构建 AppImage
+```
+
+生成带签名的更新包：
+
+```bash
+export GIP_RELEASE_REPO=YazamaAnyu/gpt-image-playground-linux
+export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(cat "$HOME/.tauri/gpt-image-playground.password")"
+npm run electron:release
+```
+
+完整说明见 [docs/electron-port.md](docs/electron-port.md)。
+
+</details>
+
+<details>
+<summary><strong>▲ 方式二：Vercel 一键部署（网页版推荐）</strong></summary>
+
+**初始部署**
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FCookSleep%2Fgpt_image_playground&project-name=gpt-image-playground&repository-name=gpt-image-playground)
+
+点击按钮导入仓库，Vercel 会自动构建并部署。
+
+**环境变量（可选）**
+
+在 Vercel 项目的 **「Settings → Environment Variables」** 中添加（变量见 [环境变量](#env-vars)），添加或修改后需要重新部署。
+
+**绑定自定义域名（国内直连）**
+
+Vercel 分配的 `.vercel.app` 域名在国内通常无法直接访问，可在 **「Settings → Domains」** 中绑定自己的域名。
+
+**更新方式**
+
+`vercel.json` 关闭了默认的自动部署。Fork 本仓库后，建议配置 Deploy Hook：
+
+1. 在 Vercel 项目的 **「Settings → Git → Deploy Hooks」** 中创建名为 `Release` 的 Hook（Branch 填 `main`），复制生成的 URL。
+2. 在 Fork 仓库的 **「Settings → Secrets and variables → Actions」** 中新建 Secret `VERCEL_DEPLOY_HOOK`，填入该 URL。
+
+配置完成后：
+
+- **自动更新**：本仓库发布正式版本（版本号变动）后，在 Fork 页面点击 **Sync fork** 会触发 Vercel 部署；普通提交不会触发。
+- **手动触发**：在 **Actions** 中选择 **Deploy to Vercel**，对 `main` 分支执行 **Run workflow**，可立即部署最新代码（包括未发布的提交）。
+
+</details>
+
+<details>
+<summary><strong>🌐 方式三：GitHub Pages 部署</strong></summary>
+
+通过 GitHub Actions 工作流构建并发布到 GitHub Pages。
+
+**环境变量（可选）**
+
+在仓库 **「Settings → Secrets and variables → Actions」** 中添加：`VITE_DEFAULT_API_URL` 放进 **Secrets**，其他变量放进 **Variables**，变量名与 [环境变量](#env-vars) 表一致。
+
+**初始部署**
+
+1. 在仓库 **「Settings → Pages」** 中，将 **「Build and deployment → Source」** 设为 **GitHub Actions**。
+2. 在 **Actions** 中选择 **Deploy to GitHub Pages**，对 `main` 分支执行 **Run workflow**，完成首次部署。
+
+**更新方式**
+
+- **自动更新**：本仓库发布正式版本（版本号变动）后，在 Fork 页面点击 **Sync fork** 会自动构建并部署；普通提交不会触发。
+- **手动触发**：同样执行 **Deploy to GitHub Pages** 工作流，可立即部署最新代码（包括未发布的提交）。
+
+</details>
+
+<details>
+<summary><strong>☁️ 方式四：Cloudflare Workers 部署</strong></summary>
+
+通过内置的 Wrangler 配置，将构建产物作为静态资源部署到 Cloudflare Workers。
+
+**环境变量（可选）**
+
+Cloudflare Workers 不会在部署后改写静态文件，变量必须在构建前设置，例如写入项目根目录的 `.env.local`，变量见 [环境变量](#env-vars)。
+
+**部署**
+
+```bash
+npx wrangler login
+npm run deploy:cf
+```
+
+`deploy:cf` 会先执行 `npm run build`，再通过 `wrangler deploy` 上传 `dist/` 目录。
+
+</details>
+
+<a id="docker-deployment"></a>
+<details>
+<summary><strong>🐳 方式五：Docker 部署</strong></summary>
+
+使用官方镜像在服务器或本地容器环境中运行。
+
+**Docker CLI**
+
+```bash
+docker run -d -p 8080:80 \
+  -e DEFAULT_API_URL=https://api.openai.com/v1 \
+  ghcr.io/cooksleep/gpt_image_playground:latest
+```
+
+使用 host 网络时加 `--network host`，修改监听端口用 `-e PORT=28080`。
+
+**Docker Compose**
+
+```yaml
+services:
+  gpt-image-playground:
+    image: ghcr.io/cooksleep/gpt_image_playground:latest
+    environment:
+      - DEFAULT_API_URL=https://api.openai.com/v1
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+```
+
+**挂载配置文件**
+
+`DEFAULT_API_URL` 指向容器内路径时，宿主机上的 JSON 配置文件需通过 volume 挂载：
+
+```bash
+docker run -d -p 8080:80 \
+  -v ./gpt-image-config.json:/config/gpt-image-config.json:ro \
+  -e DEFAULT_API_URL=/config/gpt-image-config.json \
+  ghcr.io/cooksleep/gpt_image_playground:latest
+```
+
+**Docker 专属变量**
+
+| 变量 | 说明 |
+|------|------|
+| `ENABLE_API_PROXY=true` | 开启 Nginx 同源代理，请求发往 `/api-proxy/{路径}` 再转发到 `API_PROXY_URL` |
+| `API_PROXY_URL` | 代理转发的完整 API 基础地址（不自动补 `/v1`） |
+| `LOCK_API_PROXY=true` | 强制开启代理，用户无法关闭；需同时设置 `ENABLE_API_PROXY=true` |
+| `HOST` / `PORT` | Nginx 监听地址和端口，默认 `0.0.0.0:80` |
+
+> 旧版 `API_URL` 已拆分为 `DEFAULT_API_URL` 和 `API_PROXY_URL`，容器启动时自动兼容，无需立即修改。
+
+**Docker 部署跨域代理（可选）**
+
+Docker 部署的网页版遇到浏览器 CORS 限制时，可开启 Nginx 代理。
+
+- 设置 `ENABLE_API_PROXY=true`，将 `API_PROXY_URL` 设为完整的 API 基础地址。OpenAI 兼容接口通常要写到版本前缀，如 `https://api.example.com/v1`；New API 填站点地址即可。
+- 使用新配置重建容器，在 **「设置 → API 配置」** 中开启“API 代理”，请求会按 `http://localhost:8080/api-proxy/... -> API_PROXY_URL/...` 转发。
+
+同步自定义服务商的 GET 和 POST 请求按映射路径转发，包括自定义模型列表路径。异步自定义服务商仍需直连上游。
+
+> 开启 API 代理后，任何人都能将你的服务器作为代理来请求目标 API。建议仅在有访问控制（如 IP 白名单）或本地网络中开启。
+
+**隐藏上游 API 地址（可选）**
+
+同时开启 `ENABLE_API_PROXY` 和 `LOCK_API_PROXY`，真实地址只写在 `API_PROXY_URL` 中：
+
+- OpenAI 兼容接口：`DEFAULT_API_URL` 留空或填占位地址（如 `https://proxy`）。
+- 自定义供应商：预置 JSON 中的 `baseUrl` 留空并设置 `apiProxy: true`（仅支持同步配置）。
+
+```bash
+docker run -d -p 8080:80 \
+  -e DEFAULT_API_URL= \
+  -e API_PROXY_URL=https://real-api.example.com/v1 \
+  -e ENABLE_API_PROXY=true \
+  -e LOCK_API_PROXY=true \
+  ghcr.io/cooksleep/gpt_image_playground:latest
+```
+
+**更新方式**
+
+使用 `latest` 标签时，重新拉取镜像并重启即可（如 `docker compose pull && docker compose up -d`）。需要固定版本时使用版本号标签（如 `0.2.x`）。
+
+</details>
+
+<details>
+<summary><strong>💻 方式六：本地开发与静态构建</strong></summary>
+
+**1. 环境变量（可选）**
+
+在项目根目录新建 `.env.local`：
+
+```dotenv
+VITE_DEFAULT_API_URL=https://api.openai.com/v1
+```
+
+**2. 安装依赖并启动**
+
+```bash
+npm install
+npm run dev
+```
+
+**3. 本地开发跨域代理（可选）**
+
+本地开发遇到浏览器 CORS 限制时，可开启开发服务器代理：
+
+```bash
+cp dev-proxy.config.example.json dev-proxy.config.json
+```
+
+- 将 `dev-proxy.config.json` 中的 `target` 设为完整的 API 基础地址。代理不会自动补 `/v1`，OpenAI 兼容接口通常要写到版本前缀，如 `https://api.example.com/v1`；New API 填站点地址即可。
+- 重启开发服务器，在 **「设置 → API 配置」** 中开启“API 代理”，请求会按 `http://localhost:5173/api-proxy/... -> target/...` 转发。
+- 仅在 `npm run dev` 时生效，不影响构建产物。
+
+**4. 本地故障模拟 API（可选）**
+
+复现图片 URL 跨域、接口返回结构异常、原始响应查看等问题时，可启动内置模拟服务：
+
+```powershell
+npm run mock:api
+```
+
+用法见 [本地故障模拟 API](docs/mock-image-api.md)。
+
+**5. 构建静态产物**
+
+```bash
+npm run build
+```
+
+产物位于 `dist/`，可部署到任意静态文件服务器（如 Nginx、Netlify）。
+
+</details>
 
 ---
 
@@ -575,6 +746,7 @@ https://cooksleep.github.io/gpt_image_playground?provider=new-api&apiUrl={addres
 | `when` | 可选，显示条件，缺省时总是显示 |
 | `action` | 可选，主按钮 `{ "label": "下载客户端", "url": "https://..." }` |
 | `media` | 可选，卡片顶部的媒体 `{ "type": "html" \| "image", "src": "announcements/xxx.html", "aspectRatio": "16/9" }` |
+| `locales` | 可选，按语言代码（如 `"en"`、`"zh-CN"`）覆盖展示文案与媒体地址，支持 `title`、`content`、`note`、`actionLabel`、`mediaSrc`，同一 `id` 共享已读状态 |
 
 `media.src` 为不以 `/` 开头的相对路径；`html` 页面需引用同目录下的外部 `.css`、`.js` 文件。
 
@@ -588,7 +760,7 @@ https://cooksleep.github.io/gpt_image_playground?provider=new-api&apiUrl={addres
 |------|------|
 | `platform` | `"web"` 或 `"client"` |
 | `os` | `"windows"`、`"macos"`、`"linux"`、`"android"`、`"ios"` 或 `"other"` |
-| `language` | 浏览器语言，如 `"zh-CN"` |
+| `language` | 应用当前界面语言，`"zh-CN"` 或 `"en"` |
 | `version` | 当前应用版本，如 `{ "gte": "0.8.0" }` |
 | `imageCount` | 画廊中成功生成的图片数 |
 | `taskCount` | 画廊任务数 |
@@ -630,7 +802,7 @@ Linux 客户端使用 Electron（Chromium）渲染，打包为 AppImage；Tauri 
 | [docs/electron-port.md](docs/electron-port.md) | Electron 架构、上游同步、命令/迁移移植和排错 |
 | [docs/linux-appimage.md](docs/linux-appimage.md) | Tauri 旧版的构建、签名、发布和排错 |
 | [docs/custom-provider-llm-prompt.md](docs/custom-provider-llm-prompt.md) | 让 AI 生成自定义供应商配置的提示词 |
-| [AGENTS.md](AGENTS.md) | 代码风格、架构约束和发布检查清单 |
+| [AGENTS.md](AGENTS.md) | 代码风格、架构约束、国际化维护和发布检查清单 |
 
 ## 🔤 字体许可
 
@@ -644,29 +816,20 @@ Linux 客户端使用 Electron（Chromium）渲染，打包为 AppImage；Tauri 
 - HarmonyOS Sans SC 为官方未经修改的 TTF 文件（Regular、Medium、Bold）。
 - Maple Mono NF CN 取自官方 v7.9 Release 的 Regular 字重，按 OFL 转换为 woff2 格式，未改动字形和名称。
 
-## 🧪 测试环境
-
-以下为维护者本机验证 Linux AppImage、应用内更新和界面性能的环境，仅供参考：
-
-| 项目 | 配置 |
-|---|---|
-| 系统 | CachyOS Linux（Arch 系） |
-| 桌面 | KDE Plasma 6.8.4，Wayland |
-| 显卡 | NVIDIA GeForce RTX 3060 Laptop GPU，驱动 620.85.02 |
-| 显示 | 2560×1600，165Hz，缩放 125% |
-| 安装方式 | AppImage，FUSE 2 |
-| 数据目录 | `~/.local/share/gpt-image-playground` |
-| Electron | 45.7.0 |
-| electron-builder | 26.18.0 |
-| Node.js | v26.15.0 |
-| 测试 | 122 个测试文件 / 2512 项通过 |
-| 更新测试 | v0.9.11 → v0.9.12（Tauri）；v0.9.13 → v0.9.14（Electron）的本地签名、替换和延迟重启流程已验证 |
-
-> 应用内更新需要 AppImage 位于可写目录，并发布高于当前版本的 `v*` 标签。Electron 客户端直接复用原 `data.db`，替换 AppImage 不会影响任务和图片。
-
 ## 📄 许可证 & 致谢
 
 本分支基于上游项目修改，遵循 [MIT License](LICENSE) 开源；原始版权归 [CookSleep](https://github.com/CookSleep) 所有。
 
 特别致谢：[LINUX DO](https://linux.do)
 
+## ⭐ Star History
+
+<div align="center">
+  <a href="https://www.star-history.com/?repos=CookSleep%2Fgpt_image_playground&type=date&legend=top-left">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=CookSleep/gpt_image_playground&type=date&theme=dark&legend=top-left&sealed_token=YDhR-bhWDaCuWPSxXgtqShoQoM84wroDOtJOM_4TtQsdxIYcQoVPIykb3dHxXo__YPI7b2HlcrMitDbXkJw0dQi68bJOx5xCCqyz8qVdokdcPKMOSbNWOhsDYv6FKKQW40xKkkOqjme8AnR-T9z3i6bq83j47rR6WiNC1n6uVaVf3Ksm8JOf0y9lpXpj" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=CookSleep/gpt_image_playground&type=date&legend=top-left&sealed_token=YDhR-bhWDaCuWPSxXgtqShoQoM84wroDOtJOM_4TtQsdxIYcQoVPIykb3dHxXo__YPI7b2HlcrMitDbXkJw0dQi68bJOx5xCCqyz8qVdokdcPKMOSbNWOhsDYv6FKKQW40xKkkOqjme8AnR-T9z3i6bq83j47rR6WiNC1n6uVaVf3Ksm8JOf0y9lpXpj" />
+      <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=CookSleep/gpt_image_playground&type=date&legend=top-left&sealed_token=YDhR-bhWDaCuWPSxXgtqShoQoM84wroDOtJOM_4TtQsdxIYcQoVPIykb3dHxXo__YPI7b2HlcrMitDbXkJw0dQi68bJOx5xCCqyz8qVdokdcPKMOSbNWOhsDYv6FKKQW40xKkkOqjme8AnR-T9z3i6bq83j47rR6WiNC1n6uVaVf3Ksm8JOf0y9lpXpj" />
+    </picture>
+  </a>
+</div>

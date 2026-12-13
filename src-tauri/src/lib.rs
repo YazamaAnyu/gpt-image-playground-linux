@@ -7,6 +7,7 @@ mod files;
 pub mod linux_graphics;
 mod fs_util;
 mod http;
+mod i18n;
 mod migrate;
 mod proxy;
 mod storage;
@@ -109,6 +110,7 @@ pub fn run() {
             http::http_send,
             http::http_read,
             http::http_cancel,
+            i18n::set_language,
             proxy::proxy_get,
             proxy::proxy_set,
             update::update_ready,

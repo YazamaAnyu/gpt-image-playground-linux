@@ -56,9 +56,9 @@ function updateReady(dataDir, currentVersion) {
   })
 }
 
-async function fetchLatest() {
+async function fetchLatest(t = (key) => key) {
   const res = await net.fetch(LATEST_URL, { headers: { Accept: 'application/json' } })
-  if (!res.ok) throw `获取更新信息失败：HTTP ${res.status}`
+  if (!res.ok) throw t('updateFetchFailed', { status: res.status })
   return res.json()
 }
 
@@ -75,20 +75,20 @@ function readPubkey(appRoot) {
   return ''
 }
 
-async function downloadUpdate(dataDir, appRoot, version, onProgress, currentVersion) {
-  if (compareVersions(version, currentVersion) <= 0) throw '该版本不高于当前版本'
-  const latest = await fetchLatest()
-  if (latest?.version !== version) throw `更新源尚未发布 v${version}，请稍后再试`
+async function downloadUpdate(dataDir, appRoot, version, onProgress, currentVersion, t = (key) => key) {
+  if (compareVersions(version, currentVersion) <= 0) throw t('updateNotNewer')
+  const latest = await fetchLatest(t)
+  if (latest?.version !== version) throw t('updateNotPublished', { version })
   const platform = latest.platforms?.['linux-x86_64']
-  if (!platform?.url || !platform?.signature) throw '更新包信息中没有适用于当前系统的安装包'
+  if (!platform?.url || !platform?.signature) throw t('updateNoPackage')
   const url = String(platform.url)
-  if (!/^https:\/\//i.test(url)) throw '更新地址必须是 HTTPS'
+  if (!/^https:\/\//i.test(url)) throw t('updateHttps')
 
   const dir = updatesDir(dataDir)
   fs.mkdirSync(dir, { recursive: true })
   const tmp = path.join(dir, 'download.tmp')
   const res = await net.fetch(url)
-  if (!res.ok) throw `下载更新包失败：HTTP ${res.status}`
+  if (!res.ok) throw t('updateDownloadFailed', { status: res.status })
   const total = Number(res.headers.get('content-length')) || null
   let downloaded = 0
   const handle = fs.createWriteStream(tmp)
@@ -106,11 +106,11 @@ async function downloadUpdate(dataDir, appRoot, version, onProgress, currentVers
   try {
     const { MinisignVerifier } = await import('@kaito-tokyo/minisign-verify/verify-js/index.mjs')
     const pubkey = readPubkey(appRoot)
-    if (!pubkey) throw '缺少更新公钥'
+    if (!pubkey) throw t('updateMissingKey')
     const sigText = Buffer.from(String(platform.signature), 'base64').toString('utf8')
     const verifier = await MinisignVerifier.create(pubkey)
     const result = await verifier.verify(fs.createReadStream(tmp), sigText)
-    if (!result.ok) throw '更新包签名校验失败'
+    if (!result.ok) throw t('updateBadSignature')
   } catch (err) {
     fs.rmSync(tmp, { force: true })
     throw err instanceof Error ? err.message : String(err)
@@ -123,11 +123,11 @@ async function downloadUpdate(dataDir, appRoot, version, onProgress, currentVers
   return null
 }
 
-function installUpdate(dataDir, appImage) {
+function installUpdate(dataDir, appImage, t = (key) => key) {
   const meta = readMeta(dataDir)
   const file = path.join(updatesDir(dataDir), PACKAGE_FILE)
-  if (!meta || !fs.existsSync(file)) throw '没有已下载的更新包'
-  if (!appImage) throw '当前不是以 AppImage 方式运行，无法应用内更新'
+  if (!meta || !fs.existsSync(file)) throw t('noDownloadedUpdate')
+  if (!appImage) throw t('notAppImage')
   const target = path.resolve(appImage)
   const temp = `${target}.new`
   fs.copyFileSync(file, temp)
@@ -136,7 +136,7 @@ function installUpdate(dataDir, appImage) {
     fs.renameSync(temp, target)
   } catch (err) {
     try { fs.rmSync(temp, { force: true }) } catch {}
-    throw `替换 AppImage 失败：${err.message}`
+    throw t('replaceAppImageFailed', { detail: err.message })
   }
   fs.rmSync(updatesDir(dataDir), { recursive: true, force: true })
   return target

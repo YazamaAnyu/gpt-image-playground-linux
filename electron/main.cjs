@@ -15,10 +15,15 @@ const http = require('./http.cjs')
 const update = require('./update.cjs')
 
 const APP_ROOT = path.join(__dirname, '..')
-const SKILLS_DIR = (() => {
-  const packaged = path.join(process.resourcesPath || '', 'skills', 'gpt-image-playground')
-  return fs.existsSync(packaged) ? packaged : path.join(APP_ROOT, 'skills', 'gpt-image-playground')
-})()
+const RESOURCES_DIR = fs.existsSync(path.join(process.resourcesPath || '', 'skills'))
+  ? (process.resourcesPath || '')
+  : path.join(APP_ROOT, 'src-tauri', 'resources')
+
+/** 随包附带的 Skill：中文在 skills/gpt-image-playground，英文在 skills/en/gpt-image-playground */
+function skillsDir(language) {
+  const subpath = language === 'en' ? ['skills', 'en', 'gpt-image-playground'] : ['skills', 'gpt-image-playground']
+  return path.join(RESOURCES_DIR, ...subpath)
+}
 const ICON_PATH = (() => {
   const packaged = path.join(process.resourcesPath || '', 'icon.png')
   return fs.existsSync(packaged) ? packaged : path.join(APP_ROOT, 'src-tauri', 'icons', 'icon.png')
@@ -30,6 +35,209 @@ const RENDERER_ORIGIN = `${SCHEME}://gpt-image-playground`
 const DEV_SERVER = process.env.GIP_ELECTRON_DEV_SERVER?.trim()
 const CURRENT_VERSION = require(path.join(APP_ROOT, 'package.json')).version
 const DEEP_LINK_SCHEME = 'gpt-image-playground'
+
+// 与上游 Rust 侧 i18n 一致：数据目录可用前先读 <配置目录>/gpt-image-playground/language 缓存，
+// 之后以前端同步的 kv 值（playground-language）为准
+let language = 'zh-CN'
+
+function configDir() {
+  const xdg = process.env.XDG_CONFIG_HOME
+  const base = xdg && path.isAbsolute(xdg) ? xdg : path.join(os.homedir(), '.config')
+  return path.join(base, 'gpt-image-playground')
+}
+
+function savedLanguageFile() {
+  return path.join(configDir(), 'language')
+}
+
+function systemLanguage() {
+  for (const key of ['LC_ALL', 'LC_MESSAGES', 'LANG']) {
+    const value = String(process.env[key] ?? '').trim().toLowerCase()
+    if (!value) continue
+    return value.startsWith('zh') ? 'zh-CN' : 'en'
+  }
+  return 'en'
+}
+
+function resolveLanguageMode(mode, system) {
+  if (mode === 'auto') return system
+  if (mode === 'zh-CN' || mode === 'en') return mode
+  return null
+}
+
+function resolveLanguageTag(tag) {
+  return String(tag || '').trim().toLowerCase().startsWith('en') ? 'en' : 'zh-CN'
+}
+
+/** 主进程展示给用户的简短提示；参数用 {name} 占位 */
+const MAIN_MESSAGES = {
+  'zh-CN': {
+    invalidJson: '数据不是合法 JSON：{detail}',
+    failedToWriteDesktopIntegration: '写入桌面图标或 deep link 配置失败：',
+    failedToApplyProxy: '应用代理设置失败：',
+    storageInitFailed: '存储初始化失败：',
+    databaseVersionDamaged: '数据库版本信息已损坏（{value}），无法打开数据库',
+    databaseVersionNewer: '数据库版本（{value}）高于当前客户端支持的版本（{max}），请升级客户端',
+    dataDirUnavailable: '数据目录不可写（{dir}）：{detail}',
+    empty: '（空）',
+    chooseDirectory: '选择文件夹',
+    saveFile: '保存文件',
+    renameLimit: '同名文件过多',
+    fileNameInvalid: '文件名不合法',
+    saveTaskExpired: '保存任务已失效',
+    saveDirExpired: '保存目录已失效',
+    dataDirNotSelected: '尚未选择新的数据目录',
+    absolutePathRequired: '请选择绝对路径',
+    cannotUseRoot: '不能选择根目录',
+    cannotUseHome: '不能直接使用用户主目录',
+    sameDataDir: '这已经是当前数据目录',
+    childOfDataDir: '不能选择当前数据目录的子目录',
+    parentOfDataDir: '不能选择当前数据目录的上级目录',
+    dataDirNotEmpty: '所选目录不是空目录',
+    dataDirUnreadable: '无法读取所选目录',
+    cannotUseRootOrHome: '不能选择根目录或用户主目录',
+    cannotUseDataDir: '不能选择应用数据目录',
+    samePath: '新地址与原地址相同',
+    insideDataDir: '原地址位于应用数据目录内，无法确认迁移范围',
+    newInsideOld: '新地址位于原地址内，无法迁移',
+    oldInsideNew: '原地址位于新地址内，无法迁移',
+    dataDirMigrated: '数据目录已迁移',
+    dataDirMigratedMessage: '数据已复制到新的目录，旧目录保留作为备份。',
+    confirmNewDataDir: '确认新目录中的任务和图片正常后，可以手动删除旧目录。',
+    dataDirMigrateFailed: '更改数据目录失败',
+    dataDirKept: '数据仍在原目录。',
+    reason: '原因：{detail}',
+    dataDirMovedFrom: '原目录',
+    dataDirMovedTo: '新目录',
+    updateNotNewer: '该版本不高于当前版本',
+    updateNotPublished: '更新源尚未发布 v{version}，请稍后再试',
+    updateNoPackage: '更新包信息中没有适用于当前系统的安装包',
+    updateHttps: '更新地址必须是 HTTPS',
+    updateFetchFailed: '获取更新信息失败：HTTP {status}',
+    updateDownloadFailed: '下载更新包失败：HTTP {status}',
+    updateMissingKey: '缺少更新公钥',
+    updateBadSignature: '更新包签名校验失败',
+    noDownloadedUpdate: '没有已下载的更新包',
+    notAppImage: '当前不是以 AppImage 方式运行，无法应用内更新',
+    replaceAppImageFailed: '替换 AppImage 失败：{detail}',
+    updateLinuxOnly: '应用内更新目前只支持 Linux AppImage',
+    unimplementedCommand: '未实现的命令：{cmd}',
+    missingId: '缺少 x-id',
+    missingMime: '缺少 x-mime',
+    badRequestParams: '请求参数不合法',
+    unsupportedRequestUrl: '不支持的请求地址：{url}',
+    invalidRequestUrl: '请求地址不合法：{url}',
+    requestCanceled: '请求已停止',
+    connectFailed: '无法连接到服务器',
+    connectionRefused: '连接被拒绝，请检查 API 地址和端口是否正确、服务是否已启动',
+    dnsFailed: '无法解析域名，请检查 API 地址是否正确',
+    timedOut: '连接超时，服务器长时间没有响应',
+    connectionReset: '连接被服务器重置',
+    proxyFailed: '无法连接代理服务器，请检查代理地址和端口是否正确、代理软件是否已启动',
+    proxyAuth: '代理服务器要求身份验证，请检查代理地址中的用户名和密码',
+    tlsFailed: 'TLS 握手失败，请检查服务器证书',
+    tooManyRedirects: '重定向次数过多',
+    proxyUrlRequired: '代理地址必须包含 http(s)://、主机和端口',
+    skillNameMismatch: '同名文件夹不是本应用的 Skill，未删除',
+    ipcFailed: 'IPC 调用失败',
+  },
+  en: {
+    invalidJson: 'Invalid JSON: {detail}',
+    failedToWriteDesktopIntegration: 'Could not write the desktop entry or deep-link configuration: ',
+    failedToApplyProxy: 'Could not apply the proxy setting: ',
+    storageInitFailed: 'Could not initialize storage: ',
+    databaseVersionDamaged: 'Database version metadata is corrupted ({value}); cannot open database',
+    databaseVersionNewer: 'Database version ({value}) is newer than this app supports ({max}). Please update the app.',
+    dataDirUnavailable: 'The data folder is not writable ({dir}): {detail}',
+    empty: '(empty)',
+    chooseDirectory: 'Choose a folder',
+    saveFile: 'Save file',
+    renameLimit: 'Too many files with the same name',
+    fileNameInvalid: 'Invalid file name',
+    saveTaskExpired: 'This save task has expired',
+    saveDirExpired: 'This save folder has expired',
+    dataDirNotSelected: 'Choose a new data folder first',
+    absolutePathRequired: 'Choose an absolute path',
+    cannotUseRoot: 'The filesystem root cannot be used',
+    cannotUseHome: 'Your home folder cannot be used directly',
+    sameDataDir: 'This is already the current data folder',
+    childOfDataDir: 'A subfolder of the current data folder cannot be used',
+    parentOfDataDir: 'A parent folder of the current data folder cannot be used',
+    dataDirNotEmpty: 'The selected folder is not empty',
+    dataDirUnreadable: 'The selected folder cannot be read',
+    cannotUseRootOrHome: 'The filesystem root or your home folder cannot be used',
+    cannotUseDataDir: 'The app data folder cannot be used',
+    samePath: 'The new folder is the same as the current one',
+    insideDataDir: 'The current folder is inside the app data folder, so it cannot be moved safely',
+    newInsideOld: 'The new folder is inside the current folder',
+    oldInsideNew: 'The current folder is inside the new folder',
+    dataDirMigrated: 'Data folder moved',
+    dataDirMigratedMessage: 'Your data was copied to the new folder. The old folder was kept as a backup.',
+    confirmNewDataDir: 'Once the tasks and images look right in the new folder, you can delete the old one.',
+    dataDirMigrateFailed: 'Could not change the data folder',
+    dataDirKept: 'Your data is still in the original folder.',
+    reason: 'Reason: {detail}',
+    dataDirMovedFrom: 'Old folder',
+    dataDirMovedTo: 'New folder',
+    updateNotNewer: 'That version is not newer than the current one',
+    updateNotPublished: 'v{version} has not been published yet. Please try again later.',
+    updateNoPackage: 'The update manifest has no package for this system',
+    updateHttps: 'The update URL must use HTTPS',
+    updateFetchFailed: 'Could not fetch update information: HTTP {status}',
+    updateDownloadFailed: 'Could not download the update: HTTP {status}',
+    updateMissingKey: 'The update public key is missing',
+    updateBadSignature: 'The update signature could not be verified',
+    noDownloadedUpdate: 'No downloaded update is available',
+    notAppImage: 'In-app updates require running as an AppImage',
+    replaceAppImageFailed: 'Could not replace the AppImage: {detail}',
+    updateLinuxOnly: 'In-app updates currently only support the Linux AppImage',
+    unimplementedCommand: 'Unimplemented command: {cmd}',
+    missingId: 'Missing x-id',
+    missingMime: 'Missing x-mime',
+    badRequestParams: 'Invalid request parameters',
+    unsupportedRequestUrl: 'Unsupported URL: {url}',
+    invalidRequestUrl: 'Invalid URL: {url}',
+    requestCanceled: 'Request canceled',
+    connectFailed: 'Could not connect to the server',
+    connectionRefused: 'Connection refused. Check the API address, port, and whether the service is running.',
+    dnsFailed: 'Could not resolve the domain. Check the API address.',
+    timedOut: 'Connection timed out. The server is not responding.',
+    connectionReset: 'The connection was reset by the server',
+    proxyFailed: 'Could not connect to the proxy server. Check the proxy address, port, and whether the proxy is running.',
+    proxyAuth: 'The proxy server requires authentication. Check the user name and password in the proxy URL.',
+    tlsFailed: 'TLS handshake failed. Check the server certificate.',
+    tooManyRedirects: 'Too many redirects',
+    proxyUrlRequired: 'The proxy URL must include the scheme, host, and port',
+    skillNameMismatch: 'A folder with the same name is not this app’s Skill, so it was not removed',
+    ipcFailed: 'IPC call failed',
+  },
+}
+
+function m(key, params) {
+  const text = MAIN_MESSAGES[language === 'en' ? 'en' : 'zh-CN'][key] ?? key
+  return String(text).replace(/\{(\w+)\}/g, (_, name) => String(params?.[name] ?? ''))
+}
+
+language = (() => {
+  const system = systemLanguage()
+  try {
+    const saved = fs.readFileSync(savedLanguageFile(), 'utf8').trim()
+    return resolveLanguageMode(saved, system) ?? system
+  } catch {
+    return system
+  }
+})()
+
+function setLanguage(mode, tag, persist = true) {
+  language = resolveLanguageTag(tag)
+  if (!persist) return
+  const trimmed = String(mode ?? '').trim()
+  if (trimmed !== 'auto' && trimmed !== 'zh-CN' && trimmed !== 'en') return
+  try {
+    fs.mkdirSync(configDir(), { recursive: true })
+    fs.writeFileSync(savedLanguageFile(), `${trimmed}\n`)
+  } catch {}
+}
 
 function defaultDataDir() {
   if (process.env.GIP_DATA_DIR) return process.env.GIP_DATA_DIR
@@ -70,20 +278,20 @@ function resolveDataDir() {
       fs.cpSync(DEFAULT_DATA_DIR, CUSTOM_DATA_DIR, { recursive: true })
       dataDirNotice = {
         kind: 'success',
-        title: '数据目录已迁移',
-        message: `数据已复制到新的目录，旧目录保留作为备份。`,
-        paths: [['新目录', CUSTOM_DATA_DIR], ['旧目录', DEFAULT_DATA_DIR]],
-        details: ['确认新目录中的任务和图片正常后，可以手动删除旧目录。'],
+        title: m('dataDirMigrated'),
+        message: m('dataDirMigratedMessage'),
+        paths: [[m('dataDirMovedTo'), CUSTOM_DATA_DIR], [m('dataDirMovedFrom'), DEFAULT_DATA_DIR]],
+        details: [m('confirmNewDataDir')],
       }
     }
     return CUSTOM_DATA_DIR
   } catch (err) {
     dataDirNotice = {
       kind: 'warning',
-      title: '更改数据目录失败',
-      message: '数据仍在原目录。',
-      paths: [['新目录', CUSTOM_DATA_DIR], ['原目录', DEFAULT_DATA_DIR]],
-      details: [`原因：${err.message}`],
+      title: m('dataDirMigrateFailed'),
+      message: m('dataDirKept'),
+      paths: [[m('dataDirMovedTo'), CUSTOM_DATA_DIR], [m('dataDirMovedFrom'), DEFAULT_DATA_DIR]],
+      details: [m('reason', { detail: err.message })],
     }
     return DEFAULT_DATA_DIR
   }
@@ -160,10 +368,14 @@ protocol.registerSchemesAsPrivileged([
 let storage = null
 let storageErrorState = null
 try {
-  storage = new Storage(DATA_DIR)
+  storage = new Storage(DATA_DIR, {
+    badVersion: (value) => m('databaseVersionDamaged', { value }),
+    newerVersion: (value, max) => m('databaseVersionNewer', { value, max }),
+    badJson: (detail) => m('invalidJson', { detail }),
+  })
 } catch (err) {
   storageErrorState = err && err.code ? err : storageError('unavailable', String(err))
-  console.error('存储初始化失败：', err)
+  console.error(m('storageInitFailed'), err)
 }
 
 let mainWindow = null
@@ -316,7 +528,7 @@ function installDesktopIntegration() {
       execFileSync('update-desktop-database', [apps], { stdio: 'ignore' })
     } catch {}
   } catch (err) {
-    console.warn('写入桌面图标或 deep link 配置失败：', err)
+    console.warn(m('failedToWriteDesktopIntegration'), err)
   }
 }
 
@@ -440,8 +652,8 @@ function fileMetaFromHeaders(headers, kind) {
     createdAt: numberHeader(headers, 'x-created-at'),
     thumbnailVersion: numberHeader(headers, 'x-thumbnail-version'),
   }
-  if (!meta.id) throw storageError('invalid_argument', '缺少 x-id')
-  if (!meta.mime) throw storageError('invalid_argument', '缺少 x-mime')
+  if (!meta.id) throw storageError('invalid_argument', m('missingId'))
+  if (!meta.mime) throw storageError('invalid_argument', m('missingMime'))
   return meta
 }
 
@@ -460,12 +672,12 @@ function uniqueTarget(dir, name) {
     target = path.join(dir, `${stem} (${i})${ext}`)
     if (!fs.existsSync(target)) return target
   }
-  throw new Error('同名文件过多')
+  throw new Error(m('renameLimit'))
 }
 
 function assertPlainName(name) {
   if (typeof name !== 'string' || !name || name.includes('/') || name.includes('\\') || name === '.' || name === '..') {
-    throw '文件名不合法'
+    throw m('fileNameInvalid')
   }
 }
 
@@ -509,7 +721,7 @@ async function applyProxy(setting) {
   try {
     await require('electron').session.defaultSession.setProxy(proxy)
   } catch (err) {
-    console.warn('应用代理设置失败：', err)
+    console.warn(m('failedToApplyProxy'), err)
   }
 }
 
@@ -564,18 +776,18 @@ function dirStats(dir) {
 }
 
 function checkDataDirTarget(to) {
-  if (!path.isAbsolute(to)) return '请选择绝对路径'
-  if (to === path.parse(to).root) return '不能选择根目录'
-  if (to === os.homedir()) return '不能直接使用用户主目录'
+  if (!path.isAbsolute(to)) return m('absolutePathRequired')
+  if (to === path.parse(to).root) return m('cannotUseRoot')
+  if (to === os.homedir()) return m('cannotUseHome')
   const current = path.resolve(DATA_DIR)
-  if (path.resolve(to) === current) return '这已经是当前数据目录'
-  if (to.startsWith(`${current}${path.sep}`)) return '不能选择当前数据目录的子目录'
-  if (current.startsWith(`${to}${path.sep}`)) return '不能选择当前数据目录的上级目录'
+  if (path.resolve(to) === current) return m('sameDataDir')
+  if (to.startsWith(`${current}${path.sep}`)) return m('childOfDataDir')
+  if (current.startsWith(`${to}${path.sep}`)) return m('parentOfDataDir')
   if (fs.existsSync(to)) {
     try {
-      if (fs.readdirSync(to).length) return '所选目录不是空目录'
+      if (fs.readdirSync(to).length) return m('dataDirNotEmpty')
     } catch {
-      return '无法读取所选目录'
+      return m('dataDirUnreadable')
     }
   }
   return null
@@ -625,7 +837,7 @@ async function handleInvoke(cmd, args, options) {
       case 'storage_open_dir': await shell.openPath(storage.root); return null
       case 'data_dir_notice': return { notices: dataDirNotice ? [dataDirNotice] : [], custom: path.resolve(DATA_DIR) !== path.resolve(DEFAULT_DATA_DIR) }
       case 'data_dir_pick': {
-        const result = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory', 'createDirectory'] })
+        const result = await dialog.showOpenDialog(mainWindow, { title: m('chooseDirectory'), properties: ['openDirectory', 'createDirectory'] })
         if (result.canceled || !result.filePaths[0]) return null
         const to = path.resolve(result.filePaths[0])
         const blocked = checkDataDirTarget(to)
@@ -634,7 +846,7 @@ async function handleInvoke(cmd, args, options) {
         return { from: DATA_DIR, to, files: stats.files, bytes: stats.bytes, blocked }
       }
       case 'data_dir_change':
-        if (!pickedDataDir) throw '尚未选择新的数据目录'
+        if (!pickedDataDir) throw m('dataDirNotSelected')
         fs.mkdirSync(configDir(), { recursive: true })
         fs.writeFileSync(dataDirPointer(), `${pickedDataDir}\n`)
         restartApp()
@@ -643,7 +855,7 @@ async function handleInvoke(cmd, args, options) {
       case 'proxy_set': {
         const mode = ['system', 'none', 'custom'].includes(args.mode) ? args.mode : 'system'
         const url = String(args.url ?? '')
-        if (mode === 'custom' && !/^https?:\/\/[^\s/]+:\d+/.test(url)) throw '代理地址必须包含 http(s)://、主机和端口'
+        if (mode === 'custom' && !/^https?:\/\/[^\s/]+:\d+/.test(url)) throw m('proxyUrlRequired')
         const setting = { mode, url }
         storage.setMeta('proxy', JSON.stringify(setting))
         await applyProxy(setting)
@@ -652,7 +864,7 @@ async function handleInvoke(cmd, args, options) {
       case 'save_file': {
         const name = args?.name
         assertPlainName(name)
-        const result = await dialog.showSaveDialog(mainWindow, { defaultPath: name })
+        const result = await dialog.showSaveDialog(mainWindow, { title: m('saveFile'), defaultPath: name })
         if (result.canceled || !result.filePath) return null
         const dir = path.dirname(result.filePath)
         const id = nextWriteId++
@@ -663,13 +875,13 @@ async function handleInvoke(cmd, args, options) {
       case 'save_write': {
         const id = Number(options?.headers?.['x-id'])
         const write = writes.get(id)
-        if (!write) throw '保存任务已失效'
+        if (!write) throw m('saveTaskExpired')
         fs.appendFileSync(write.tmp, Buffer.from(args))
         return null
       }
       case 'save_commit': {
         const write = writes.get(Number(args?.id))
-        if (!write) throw '保存任务已失效'
+        if (!write) throw m('saveTaskExpired')
         const target = uniqueTarget(write.dir, write.name)
         fs.renameSync(write.tmp, target)
         writes.delete(Number(args.id))
@@ -684,7 +896,7 @@ async function handleInvoke(cmd, args, options) {
         return null
       }
       case 'save_dir_pick': {
-        const result = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory', 'createDirectory'] })
+        const result = await dialog.showOpenDialog(mainWindow, { title: m('chooseDirectory'), properties: ['openDirectory', 'createDirectory'] })
         if (result.canceled || !result.filePaths[0]) return null
         const token = nextSaveDir++
         saveDirs.set(token, result.filePaths[0])
@@ -692,7 +904,7 @@ async function handleInvoke(cmd, args, options) {
       }
       case 'save_dir_begin': {
         const dir = saveDirs.get(Number(args?.token))
-        if (!dir) throw '保存目录已失效'
+        if (!dir) throw m('saveDirExpired')
         assertPlainName(args.name)
         const id = nextWriteId++
         writes.set(id, { dir, name: args.name, tmp: path.join(dir, `.gip-${id}.tmp`) })
@@ -701,18 +913,18 @@ async function handleInvoke(cmd, args, options) {
       }
       case 'download_dir_get': return downloadDir()
       case 'download_dir_pick': {
-        const result = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory', 'createDirectory'] })
+        const result = await dialog.showOpenDialog(mainWindow, { title: m('chooseDirectory'), properties: ['openDirectory', 'createDirectory'] })
         if (result.canceled || !result.filePaths[0]) return null
         const to = path.resolve(result.filePaths[0])
-        if (to === path.parse(to).root || to === os.homedir()) throw '不能选择根目录或用户主目录'
-        if (isInside(to, DATA_DIR)) throw '不能选择应用数据目录'
+        if (to === path.parse(to).root || to === os.homedir()) throw m('cannotUseRootOrHome')
+        if (isInside(to, DATA_DIR)) throw m('cannotUseDataDir')
         const from = downloadDir()
         const keepSource = isKnownDownloadSource(from)
         const blocked = path.resolve(from) === to
-          ? '新地址与原地址相同'
-          : isInside(from, DATA_DIR) ? '原地址位于应用数据目录内，无法确认迁移范围'
-            : isInside(to, from) ? '新地址位于原地址内，无法迁移'
-              : isInside(from, to) ? '原地址位于新地址内，无法迁移' : null
+          ? m('samePath')
+          : isInside(from, DATA_DIR) ? m('insideDataDir')
+            : isInside(to, from) ? m('newInsideOld')
+              : isInside(from, to) ? m('oldInsideNew') : null
         const stats = blocked ? { files: 0, bytes: 0 } : dirStats(from)
         storage.setMeta('download_dir', to)
         previousDownloadDir = { path: from, keepSource, blocked }
@@ -778,7 +990,7 @@ async function handleInvoke(cmd, args, options) {
       case 'update_ready': return update.updateReady(DATA_DIR, CURRENT_VERSION)
       case 'update_download': {
         try {
-          await update.downloadUpdate(DATA_DIR, APP_ROOT, args.version, (progress) => channelSend(args.onProgress, progress), CURRENT_VERSION)
+          await update.downloadUpdate(DATA_DIR, APP_ROOT, args.version, (progress) => channelSend(args.onProgress, progress), CURRENT_VERSION, m)
         } finally {
           channelEnd(args?.onProgress)
         }
@@ -786,8 +998,8 @@ async function handleInvoke(cmd, args, options) {
       }
       case 'update_install': {
         const appImage = findAppImagePath()
-        update.installUpdate(DATA_DIR, appImage)
-        if (process.platform !== 'linux') throw '应用内更新目前只支持 Linux AppImage'
+        update.installUpdate(DATA_DIR, appImage, m)
+        if (process.platform !== 'linux') throw m('updateLinuxOnly')
         // 单实例锁要等旧进程退出后才能获取，延迟到当前进程结束后再启动新 AppImage
         const pid = process.pid
         spawn(
@@ -802,7 +1014,7 @@ async function handleInvoke(cmd, args, options) {
       case 'cli_progress': return null
       case 'cli_respond': return null
       case 'skill_info': {
-        const skillDir = SKILLS_DIR
+        const skillDir = skillsDir(args.language)
         const home = os.homedir()
         const check = (id, dir) => {
           const target = path.join(dir, 'gpt-image-playground')
@@ -822,7 +1034,7 @@ async function handleInvoke(cmd, args, options) {
       case 'skill_install': {
         const home = os.homedir()
         const dir = args.target === 'agents' ? path.join(home, '.agents', 'skills') : path.join(home, '.claude', 'skills')
-        const source = SKILLS_DIR
+        const source = skillsDir(args.language)
         const target = path.join(dir, 'gpt-image-playground')
         fs.mkdirSync(dir, { recursive: true })
         fs.rmSync(target, { recursive: true, force: true })
@@ -835,12 +1047,12 @@ async function handleInvoke(cmd, args, options) {
         const target = path.join(dir, 'gpt-image-playground')
         if (fs.existsSync(target)) {
           const text = fs.existsSync(path.join(target, 'SKILL.md')) ? fs.readFileSync(path.join(target, 'SKILL.md'), 'utf8') : ''
-          if (!/name:\s*gpt-image-playground/.test(text)) throw '同名文件夹不是本应用的 Skill，未删除'
+          if (!/name:\s*gpt-image-playground/.test(text)) throw m('skillNameMismatch')
           fs.rmSync(target, { recursive: true, force: true })
         }
-        return { skillDir: SKILLS_DIR, skills: [{ id: args.target, path: target, state: 'absent' }] }
+        return { skillDir: skillsDir(args.language), skills: [{ id: args.target, path: target, state: 'absent' }] }
       }
-      case 'skill_open_dir': await shell.openPath(SKILLS_DIR); return null
+      case 'skill_open_dir': await shell.openPath(skillsDir(args.language)); return null
       default: break
     }
   }
@@ -862,14 +1074,17 @@ async function handleInvoke(cmd, args, options) {
     case 'plugin:deep-link|unregister': return null
     case 'plugin:deep-link|is_registered': return true
     case 'plugin:log|log': writeLog(args.level ?? 'info', args.message ?? ''); return null
+    case 'set_language':
+      setLanguage(args.mode, args.language, args.persist !== false)
+      return null
     case 'http_send': {
       const meta = JSON.parse(decodeURIComponent(options?.headers?.['x-meta'] ?? 'null'))
-      if (!meta || !meta.id) throw '请求参数不合法'
-      return http.send(meta, args)
+      if (!meta || !meta.id) throw m('badRequestParams')
+      return http.send(meta, args, m)
     }
     case 'http_read': return http.read(args.id)
-    case 'http_cancel': http.cancel(args.id); return null
-    default: throw `未实现的命令：${cmd}`
+    case 'http_cancel': http.cancel(args.id, m); return null
+    default: throw m('unimplementedCommand', { cmd })
   }
 }
 

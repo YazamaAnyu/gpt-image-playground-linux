@@ -64,7 +64,8 @@
     "active": true,
     "createUpdaterArtifacts": true,
     "resources": {
-      "../skills/gpt-image-playground/": "skills/gpt-image-playground/"
+      "resources/skills/gpt-image-playground/": "skills/gpt-image-playground/",
+      "resources/skills/en/gpt-image-playground/": "skills/en/gpt-image-playground/"
     },
     "targets": ["nsis"],
     "icon": [
@@ -76,7 +77,7 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["SimpChinese"],
+        "languages": ["English", "SimpChinese"],
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
         "template": "windows/installer.nsi"
