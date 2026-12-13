@@ -128,6 +128,7 @@ const MAIN_MESSAGES = {
     unsupportedRequestUrl: '不支持的请求地址：{url}',
     invalidRequestUrl: '请求地址不合法：{url}',
     requestCanceled: '请求已停止',
+    responseReadFailed: '连接中断，无法读取响应：{detail}',
     connectFailed: '无法连接到服务器',
     connectionRefused: '连接被拒绝，请检查 API 地址和端口是否正确、服务是否已启动',
     dnsFailed: '无法解析域名，请检查 API 地址是否正确',
@@ -198,6 +199,7 @@ const MAIN_MESSAGES = {
     unsupportedRequestUrl: 'Unsupported URL: {url}',
     invalidRequestUrl: 'Invalid URL: {url}',
     requestCanceled: 'Request canceled',
+    responseReadFailed: 'Connection interrupted while reading the response: {detail}',
     connectFailed: 'Could not connect to the server',
     connectionRefused: 'Connection refused. Check the API address, port, and whether the service is running.',
     dnsFailed: 'Could not resolve the domain. Check the API address.',
@@ -596,8 +598,12 @@ function createWindow() {
     if (/^https?:/i.test(url)) void shell.openExternal(url)
     return { action: 'deny' }
   })
-  win.webContents.on('console-message', (_event, level, message, line, sourceId) => {
-    console.log(`[renderer:${level}] ${message} (${sourceId}:${line})`)
+  win.webContents.on('console-message', (event) => {
+    // Electron 新版以事件对象传参，旧版用位置参数；两种都兼容，避免调试信息被吞掉
+    const message = event?.message ?? arguments[2]
+    const line = event?.lineNumber ?? 0
+    const source = event?.sourceId ?? ''
+    console.log(`[renderer:${event?.level ?? ''}] ${message} (${source}:${line})`)
   })
   win.webContents.on('did-fail-load', (_event, code, description, url) => {
     console.error(`页面加载失败：${code} ${description} ${url}`)
@@ -1129,7 +1135,7 @@ if (!gotLock) {
         "style-src-attr 'unsafe-inline'",
         "img-src 'self' data: blob: http: https:",
         "font-src 'self' data: https://fontsapi.zeoseven.com https://cdn.jsdelivr.net",
-        "connect-src 'self' http: https: ws: wss:",
+        "connect-src 'self' data: http: https: ws: wss:",
         "media-src 'self' blob: data: https:",
         "worker-src 'self' blob:",
         "frame-src 'self'",

@@ -93,7 +93,7 @@ export function isNetworkRecoverableError(err: unknown): boolean {
   if (typeof DOMException !== 'undefined' && err instanceof DOMException && err.name === 'AbortError') return true
   if (err instanceof FetchConnectError) return true
   const message = err instanceof Error ? err.message : String(err)
-  return /abort|network|failed to fetch|fetch failed|load failed|timeout|连接|断开|中断/i.test(message)
+  return /abort|network|failed to fetch|fetch failed|load failed|timeout|connection|connected|connect|连接|断开|中断|连接中断|连接被|无法连接|读取响应/i.test(message)
 }
 
 export function resolveTemplateValue(value: unknown, context: Record<string, unknown>, omitValues?: CustomProviderSubmitMapping['omitValues']): unknown {

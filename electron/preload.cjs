@@ -46,22 +46,14 @@ async function invoke(cmd, args = {}, options) {
   throw result ? result.error : 'IPC 调用失败'
 }
 
+// 调试用：记录图片请求和失败原因，输出到页面控制台
+
 function convertFileSrc(filePath, protocolName = 'asset') {
   return `${protocolName}://localhost/${encodeURIComponent(String(filePath))}`
 }
 
 contextBridge.exposeInMainWorld('isTauri', true)
 contextBridge.exposeInMainWorld('__GIP_OPAQUE_WINDOW', true)
-contextBridge.exposeInMainWorld('__TAURI_INTERNALS__', {
-  invoke,
-  transformCallback,
-  unregisterCallback,
-  convertFileSrc,
-  metadata: {
-    currentWindow: { label: 'main' },
-    currentWebview: { windowLabel: 'main', label: 'main' },
-  },
-})
 
 // 事件插件在页面侧缓存的监听表；缺了它时取消监听会抛错，也不影响事件本身
 contextBridge.exposeInMainWorld('__TAURI_EVENT_PLUGIN_INTERNALS__', {
@@ -73,4 +65,14 @@ window.addEventListener('DOMContentLoaded', () => {
   const style = document.createElement('style')
   style.textContent = '[data-tauri-drag-region]{-webkit-app-region:drag}'
   document.head.appendChild(style)
+})
+contextBridge.exposeInMainWorld('__TAURI_INTERNALS__', {
+  invoke,
+  transformCallback,
+  unregisterCallback,
+  convertFileSrc,
+  metadata: {
+    currentWindow: { label: 'main' },
+    currentWebview: { windowLabel: 'main', label: 'main' },
+  },
 })

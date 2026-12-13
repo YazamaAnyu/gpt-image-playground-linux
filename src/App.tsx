@@ -8,6 +8,7 @@ import { createDefaultDeploymentProfile, hasDefaultPresetConfig } from './provid
 import { getCustomProviderConfigUrl, hasEmbeddedDefaultConfig, loadCustomProviderSettingsFromUrl, loadEmbeddedDefaultConfig } from './lib/customProviderConfigUrl'
 import { createErrorDialog } from './lib/errorDialog'
 import { t, useLanguage } from './lib/i18n'
+import { getPageScroller, rememberPageScroll } from './lib/pageScroll'
 import { setPresetConfig } from './lib/presetConfig'
 import { useDockerApiUrlMigrationNotice } from './hooks/useDockerApiUrlMigrationNotice'
 import { useAppFonts } from './hooks/useAppFonts'
@@ -71,6 +72,13 @@ export default function App() {
     document.documentElement.dataset.reducedTransparency = reducedTransparency ? 'true' : 'false'
   }, [reducedTransparency])
   useLanguageSetting()
+  // 画廊和 Agent 共用 [data-page-scroll]，滚动时按当前模式记录位置，切换时由各自视图恢复
+  useLayoutEffect(() => {
+    const scroller = getPageScroller()
+    const onScroll = () => rememberPageScroll(useStore.getState().appMode === 'agent' ? 'agent' : 'gallery', scroller instanceof Window ? scroller.scrollY : scroller.scrollTop)
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    return () => scroller.removeEventListener('scroll', onScroll)
+  }, [])
   useGlobalClickSuppression()
   useCloseConfirm()
   useSaveLocationPrompt()

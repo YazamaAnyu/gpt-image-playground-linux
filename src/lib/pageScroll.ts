@@ -14,3 +14,22 @@ export function getPageScrollTop() {
   const scroller = getPageScroller()
   return scroller instanceof Window ? scroller.scrollY : scroller.scrollTop
 }
+
+// 画廊和 Agent 共用同一个滚动容器，各自记住离开时的位置，切回来时恢复，
+// 避免画廊滚到顶部后 Agent 也在顶部、或 Agent 滚到底后画廊也在底部。
+let positions: Record<'gallery' | 'agent', number | null> = { gallery: null, agent: null }
+
+export function rememberPageScroll(mode: 'gallery' | 'agent', top: number) {
+  positions = { ...positions, [mode]: Math.max(0, top) }
+}
+
+/** 取出并清除某个模式记住的位置，只在视图挂载时消费一次 */
+export function takePageScroll(mode: 'gallery' | 'agent') {
+  const top = positions[mode]
+  positions = { ...positions, [mode]: null }
+  return top
+}
+
+export function resetPageScrollMemory() {
+  positions = { gallery: null, agent: null }
+}

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type TouchEvent } from 'react'
 import type { AgentMessage, AgentRound } from '../../types'
 import { useStore } from '../../store'
-import { getPageScroller, getPageScrollTop } from '../../lib/pageScroll'
+import { getPageScroller, getPageScrollTop, takePageScroll } from '../../lib/pageScroll'
 
 const MOBILE_HEADER_PULL_THRESHOLD = 24
 export const MOBILE_HEADER_PULL_MAX_OFFSET = 48
@@ -45,6 +45,19 @@ export function useAgentViewport({ conversationId, activeMessages, activeRounds 
     // 超出可滚动范围时浏览器会停在底部
     getPageScroller().scrollTo({ top: Number.MAX_SAFE_INTEGER, behavior: 'smooth' })
   }, [])
+
+  // 进入 Agent 时恢复上次离开的位置；第一次进入没有记忆值时停在最新消息处
+  const restoredRef = useRef(false)
+  useLayoutEffect(() => {
+    if (appMode !== 'agent' || restoredRef.current) return
+    restoredRef.current = true
+    const remembered = takePageScroll('agent')
+    if (remembered !== null) {
+      getPageScroller().scrollTo({ top: remembered, behavior: 'instant' })
+      return
+    }
+    if (agentScrollToBottomAfterSubmit) getPageScroller().scrollTo({ top: Number.MAX_SAFE_INTEGER, behavior: 'instant' })
+  }, [appMode, agentScrollToBottomAfterSubmit])
 
   const handleTouchStart = (e: TouchEvent) => {
     const touchY = e.touches[0]?.clientY ?? -1

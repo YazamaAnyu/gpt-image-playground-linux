@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { getPageScroller } from '../lib/pageScroll'
+import { getPageScroller, getPageScrollTop, takePageScroll } from '../lib/pageScroll'
 import { getVisibleRange, type GridMetrics } from '../lib/virtualGrid'
 
 // 首次测量前按单列、卡片默认高度估算，挂载后在绘制前就会用实际测量值修正
@@ -57,6 +57,11 @@ export function useVirtualGrid(gridRef: RefObject<HTMLElement | null>, count: nu
   useLayoutEffect(() => {
     const grid = gridRef.current
     if (!hasItems || !grid) return
+    // 从 Agent 切回画廊时恢复离开时的位置，须在 measure() 之前，虚拟列表首帧才能按正确位置渲染
+    const restored = takePageScroll('gallery')
+    if (restored !== null && Math.abs(restored - getPageScrollTop()) > 1) {
+      getPageScroller().scrollTo({ top: restored, behavior: 'instant' })
+    }
     measure()
     // 网格宽度（窗口宽度、列数）或卡片高度变化时重新测量；只改窗口高度时由 resize 事件处理
     const ro = new ResizeObserver(measure)

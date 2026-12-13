@@ -80,7 +80,7 @@ function send(meta, body, t = (key) => key) {
         settleWaiter('end')
       })
       response.on('error', (err) => {
-        state.error = errorText(err, t)
+        state.error = t('responseReadFailed', { detail: errorText(err, t) })
         settleWaiter('error', state.error)
       })
       const headers = headerPairs(response.headers)
@@ -113,6 +113,7 @@ function send(meta, body, t = (key) => key) {
 async function read(id) {
   const state = requests.get(id)
   if (!state) return new Uint8Array(0)
+  // 已收到的字节先交给前端，断流时末尾的 SSE 数据也不会被丢掉
   if (state.chunks.length) return state.chunks.shift()
   if (state.error) {
     requests.delete(id)
@@ -132,6 +133,7 @@ function cancel(id, t = (key) => key) {
   if (!state) return
   state.canceled = true
   requests.delete(id)
+  // 取消后唤醒挂起的读取；读取方会以 AbortError 结束流，不再等待后续数据
   if (state.waiter) {
     const waiter = state.waiter
     state.waiter = null

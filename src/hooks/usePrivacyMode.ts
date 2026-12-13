@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useStore } from '../store'
 import { useSettingsDataTransfer } from '../lib/dataProgress'
 import { getShortcutFromEvent } from '../lib/keyboardShortcut'
-import { getPageScroller } from '../lib/pageScroll'
+import { getPageScroller, resetPageScrollMemory } from '../lib/pageScroll'
 import { isPrivacyHiddenConversation, isPrivacyHiddenTask } from '../lib/privacyMode'
 import { setUpdateModalOpen } from './useReleaseUpdates'
 
@@ -27,6 +27,8 @@ export function usePrivacyModeShortcut() {
       useStore.getState().togglePrivacyMode()
       if (!useStore.getState().privacyMode) return
       setUpdateModalOpen(false)
+      // 隐私模式固定从顶部开始，不恢复此前记住的画廊位置
+      resetPageScrollMemory()
       getPageScroller().scrollTo({ top: 0 })
     }
     window.addEventListener('keydown', handleKeyDown, true)
