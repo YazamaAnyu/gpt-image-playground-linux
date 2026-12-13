@@ -1,22 +1,14 @@
-## v0.9.13（2026-12-13）
+## v0.9.14（2026-12-13）
 
-本版本把 Linux 客户端从 Tauri + WebKitGTK 迁移到 Electron + Chromium，解决 NVIDIA + Wayland 下滚动、输入和弹窗明显卡顿的问题。界面、功能和本地数据保持不变，Tauri 版代码保留作为旧版和回退方案。
+本补丁修复 v0.9.13 Electron 客户端的一个显示问题，并包含 v0.9.13 的 Linux 客户端迁移。
 
 ### 变更
 
-- Linux 客户端改用 Electron + Chromium 构建 AppImage。
-  - 原数据目录、`data.db`、图片、缩略图和设置直接复用，升级后无需导入。
-  - 保留应用内更新，继续使用 `latest.json` 和 minisign 签名，旧版 Tauri 客户端可以升级到本版本。
-  - 重新实现保存对话框、下载目录迁移、网络代理、深链接、桌面图标和窗口状态。
-- Electron 客户端默认使用不透明窗口，避免 NVIDIA + Wayland 下整窗透明合成带来的额外开销。
-- README 和 `docs/electron-port.md` 补充 Electron 架构、上游合并和移植说明。
+- 包含 v0.9.13 的 Linux 客户端 Electron + Chromium 迁移：原数据目录、`data.db`、图片和设置直接复用，应用内更新和签名格式不变。
 
 ### 修复
 
-- 修复 NVIDIA + Wayland 下客户端滚动、输入、弹窗明显卡顿的问题。
-- 修复直接运行 AppImage 时任务栏和应用启动器显示 Wayland 默认图标的问题。
-- 修复深链接未注册为系统处理器、运行中的实例无法接收链接的问题。
-- 修复更改默认保存目录后旧文件不会迁移的问题。
+- 修复 Electron 的内容安全策略拦截在线字体样式，导致 HarmonyOS Sans SC 等字体回退到系统字体的问题。
 
 ## v0.9.11（2026-12-09）
 

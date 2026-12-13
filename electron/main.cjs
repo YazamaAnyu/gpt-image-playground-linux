@@ -910,10 +910,10 @@ if (!gotLock) {
       const csp = [
         "default-src 'self'",
         "script-src 'self'",
-        "style-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline' https://fontsapi.zeoseven.com https://cdn.jsdelivr.net",
         "style-src-attr 'unsafe-inline'",
         "img-src 'self' data: blob: http: https:",
-        "font-src 'self' data: https:",
+        "font-src 'self' data: https://fontsapi.zeoseven.com https://cdn.jsdelivr.net",
         "connect-src 'self' http: https: ws: wss:",
         "media-src 'self' blob: data: https:",
         "worker-src 'self' blob:",

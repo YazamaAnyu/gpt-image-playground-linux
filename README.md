@@ -660,7 +660,7 @@ Linux 客户端使用 Electron（Chromium）渲染，打包为 AppImage；Tauri 
 | electron-builder | 26.18.0 |
 | Node.js | v26.15.0 |
 | 测试 | 122 个测试文件 / 2512 项通过 |
-| 更新测试 | v0.9.11 → v0.9.12（Tauri）；v0.9.12 → v0.9.13（Electron）的本地签名、替换和延迟重启流程已验证 |
+| 更新测试 | v0.9.11 → v0.9.12（Tauri）；v0.9.13 → v0.9.14（Electron）的本地签名、替换和延迟重启流程已验证 |
 
 > 应用内更新需要 AppImage 位于可写目录，并发布高于当前版本的 `v*` 标签。Electron 客户端直接复用原 `data.db`，替换 AppImage 不会影响任务和图片。
 
