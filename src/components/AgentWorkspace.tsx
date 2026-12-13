@@ -31,16 +31,12 @@ export default function AgentWorkspace() {
     if (appMode !== 'agent') return
     if (!conversationsLoaded) return
 
-    if (conversations.length === 0) {
-      createConversation()
-    } else if (!conversation) {
-      const latest = [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)[0]
-      if (latest && latest.messages.length === 0) {
-        setActiveConversationId(latest.id)
-      } else {
-        createConversation()
-      }
-    }
+    // 删除最后一个会话后保持空状态，等用户开始输入或主动新建时再创建，避免删完立刻冒出空会话
+    if (conversations.length === 0) return
+    // 当前会话被删除或尚未选中时回到最近的一个会话
+    if (conversation) return
+    const latest = [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)[0]
+    setActiveConversationId(latest.id)
   }, [appMode, conversationsLoaded, conversations, conversation, createConversation, setActiveConversationId])
 
   const activeRounds = useMemo(
