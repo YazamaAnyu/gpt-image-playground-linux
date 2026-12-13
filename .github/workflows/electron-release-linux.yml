@@ -53,7 +53,7 @@ jobs:
             echo "::error::src-tauri/Cargo.toml 的版本 $cargo_version 与 package.json 不一致"
             exit 1
           fi
-          awk -v head="## v$version（" 'index($0, head) == 1 { found = 1; print; next } found && /^## v/ { exit } found { print }' RELEASE.md > release-notes.md
+          awk -v head="## v$version（" 'index($0, head) == 1 { found = 1; print; next } found && /^## v[0-9]/ && /（/ { exit } found { print }' RELEASE.md > release-notes.md
           if [[ ! -s release-notes.md ]]; then
             echo "::error::RELEASE.md 中没有 v$version 的发布记录"
             exit 1

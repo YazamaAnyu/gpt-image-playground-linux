@@ -45,7 +45,8 @@ function releaseNotes() {
   if (start === -1) return ''
   const body = [lines[start]]
   for (let i = start + 1; i < lines.length; i += 1) {
-    if (lines[i].startsWith('## v')) break
+    // 只截到下一个版本的中文标题，保留紧跟其后的英文段落
+    if (/^## v[\d.]+（/.test(lines[i])) break
     body.push(lines[i])
   }
   return body.join('\n').trim()
